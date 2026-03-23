@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>T Chat - By Nguyễn Đức Tiến</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+body { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%); color: #F9FAFB; height: 100vh; overflow: hidden; }
+.stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)), radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)), radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)); background-repeat: repeat; background-size: 200px 200px; animation: twinkle 4s infinite; z-index: -2; }
+.shooting-star { position: fixed; width: 150px; height: 2px; background: linear-gradient(90deg, #fff, transparent); animation: shoot 3s linear infinite; z-index: -1; opacity: 0; }
+.shooting-star:nth-child(1) { top: 10%; left: -150px; animation-delay: 0s; }
+.shooting-star:nth-child(2) { top: 30%; left: -150px; animation-delay: 1.5s; }
+@keyframes twinkle { 0% { opacity: 0.3; } 50% { opacity: 0.6; } 100% { opacity: 0.3; } }
+@keyframes shoot { 0% { transform: translateX(0) translateY(0) rotate(20deg); opacity: 1; } 100% { transform: translateX(120vw) translateY(40vh) rotate(20deg); opacity: 0; } }
+@keyframes neonBreathing { 0% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.1), inset 0 0 10px rgba(109, 40, 217, 0.1); } 50% { box-shadow: 0 0 40px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(109, 40, 217, 0.2); } 100% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.1), inset 0 0 10px rgba(109, 40, 217, 0.1); } }
+@keyframes popIn { 0% { opacity: 0; transform: translateY(20px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nitroText { to { background-position: 200% center; } }
+@keyframes supremeBorder { 0% { border-color: #ff0055; box-shadow: 0 0 20px rgba(255,0,85,0.6); } 33% { border-color: #00ffaa; box-shadow: 0 0 20px rgba(0,255,170,0.6); } 66% { border-color: #aa00ff; box-shadow: 0 0 20px rgba(170,0,255,0.6); } 100% { border-color: #ff0055; box-shadow: 0 0 20px rgba(255,0,85,0.6); } }
+@keyframes auraFire { 0% { box-shadow: 0 0 10px #ff4500, inset 0 0 10px #ff4500; border-color: #ff4500; } 100% { box-shadow: 0 0 30px #ff0000, inset 0 0 20px #ff0000; border-color: #ff0000; } }
+@keyframes auraLightning { 0%, 9%, 11%, 100% { box-shadow: 0 0 10px #00ffff, inset 0 0 10px #00ffff; border-color: #00ffff; } 10% { box-shadow: 0 0 40px #fff, inset 0 0 40px #fff; border-color: #fff; } }
+@keyframes auraWater { 0% { box-shadow: 0 0 15px #0284c7, 0 0 0 0px rgba(2,132,199,0.5); border-color: #0284c7; } 100% { box-shadow: 0 0 15px #0284c7, 0 0 0 15px rgba(2,132,199,0); border-color: #38bdf8; } }
+@keyframes auraToxic { 0% { box-shadow: 0 0 15px #10b981, inset 0 0 15px #10b981; border-color: #10b981; } 100% { box-shadow: 0 0 30px #047857, inset 0 0 20px #047857; border-color: #047857; } }
+@keyframes auraNitro { 0% { border-color: #ff0055; box-shadow: 0 0 15px #ff0055; } 33% { border-color: #00ffaa; box-shadow: 0 0 15px #00ffaa; } 66% { border-color: #aa00ff; box-shadow: 0 0 15px #aa00ff; } 100% { border-color: #ff0055; box-shadow: 0 0 15px #ff0055; } }
+.aura-eff-fire { border: 2px solid #ff4500; animation: auraFire 1s infinite alternate; }
+.aura-eff-lightning { border: 2px solid #00ffff; animation: auraLightning 1.5s infinite; }
+.aura-eff-water { border: 2px solid #0284c7; animation: auraWater 2s infinite; }
+.aura-eff-toxic { border: 2px solid #10b981; animation: auraToxic 1s infinite alternate; }
+.aura-eff-nitro { border: 2px solid transparent; animation: auraNitro 3s linear infinite; }
+.aura-eff-rare { border: 2px solid #A855F7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.8); }
+.wheel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+.wheel-item { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 20px 10px; text-align: center; font-size: 13px; font-weight: bold; transition: 0.1s; }
+.wheel-item.active { border-color: #00F0FF; background: rgba(0, 240, 255, 0.2); box-shadow: 0 0 15px rgba(0, 240, 255, 0.5); transform: scale(1.05); }
+.name-eff-fire { background: linear-gradient(0deg, #ff0000, #ff7a00, #ffcc00); background-size: 100% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: bgHellfire 1s infinite linear; text-shadow: 0 0 5px rgba(255,0,0,0.5); font-family: 'Impact', monospace; font-weight: 900; letter-spacing: 1px; }
+.name-eff-lightning { background: linear-gradient(90deg, #00ffff, #fff, #00ffff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: nitroText 0.5s infinite linear; text-shadow: 0 0 8px rgba(0,255,255,0.8); font-weight: 900; letter-spacing: 1px; }
+.name-eff-water { background: linear-gradient(0deg, #0284c7, #38bdf8, #bae6fd); background-size: 100% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: bgHellfire 2s infinite linear; font-weight: 900; text-shadow: 0 0 5px rgba(2,132,199,0.5); letter-spacing: 1px; }
+.name-eff-toxic { background: linear-gradient(0deg, #047857, #10b981, #34d399); background-size: 100% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: bgHellfire 1.5s infinite linear; font-weight: 900; text-shadow: 0 0 5px rgba(16,185,129,0.5); letter-spacing: 1px; }
+.name-eff-nitro { background: linear-gradient(90deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: nitroText 2s linear infinite; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 8px rgba(255,255,255,0.3); }
+.name-eff-vip1 { color: #FCD34D !important; font-weight: 800; letter-spacing: 0.5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); } 
+.name-eff-vip2 { color: #6EE7B7 !important; font-weight: 800; letter-spacing: 0.5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+
+.verified-badge { width: 14px; height: 14px; vertical-align: middle; margin-left: 4px; display: inline-flex; align-items: center; justify-content: center; transform: translateY(-1px); }
+#toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.toast { background: rgba(17, 24, 39, 0.95); backdrop-filter: blur(10px); border-left: 4px solid #00F0FF; color: white; padding: 12px 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; animation: slideInRight 0.3s forwards, fadeOut 0.3s forwards 2.7s; }
+.toast.error { border-left-color: #EF4444; }
+.toast.success { border-left-color: #10B981; }
+.auth-container, .modal-overlay { display: flex; justify-content: center; align-items: center; height: 100vh; backdrop-filter: blur(8px); position: fixed; inset: 0; z-index: 500; }
+.auth-card { background: rgba(17, 24, 39, 0.5); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); width: 380px; max-width: 90%; padding: 40px 30px; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; align-items: center; animation: neonBreathing 4s infinite alternate; transition: transform 0.4s; box-sizing: border-box; }
+.modal-card { width: 320px; padding: 30px; animation: popIn 0.3s forwards; }
+.admin-panel-card { width: 500px; max-width: 95%; padding: 30px; animation: popIn 0.3s forwards; }
+.shop-card { width: 600px; max-width: 95%; padding: 30px; animation: popIn 0.3s forwards; background: rgba(17, 24, 39, 0.95); border: 1px solid #F59E0B; box-shadow: 0 0 30px rgba(245,158,11,0.2); }
+.modal-title { color: #00F0FF; margin: 0 0 20px 0; font-size: 20px; text-align: center; }
+.brand-text { font-size: 40px; font-weight: 800; margin: 0 0 5px 0; letter-spacing: 2px; background: linear-gradient(135deg, #00F0FF, #6D28D9, #EC4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; }
+.badge { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; font-weight: 800; font-size: 11px; padding: 5px 15px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); text-align: center; }
+.coin-badge { background: rgba(245, 158, 11, 0.2); border: 1px solid #F59E0B; color: #FCD34D; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 8px; margin-top: 5px; display: inline-block; }
+.auth-card input[type="text"], .auth-card input[type="password"], .auth-card input[type="email"], select { width: 100%; height: 45px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: #FFFFFF; padding: 0 15px; margin-bottom: 15px; box-sizing: border-box; font-family: 'Poppins', sans-serif; font-size: 14px; transition: all 0.3s; outline: none; }
+.auth-card input:focus, select:focus { border-color: #00F0FF; box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); }
+select option { background: #1B2735; color: white; }
+.btn-primary, .btn-success, .btn-danger, .btn-warning { width: 100%; height: 45px; border: none; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; margin-bottom: 10px; font-family: 'Poppins', sans-serif; color: white; transition: 0.3s; display: flex; justify-content: center; align-items: center; }
+.btn-primary { background: linear-gradient(135deg, #6D28D9, #00F0FF); box-shadow: 0 4px 15px rgba(109, 40, 217, 0.5); }
+.btn-success { background: linear-gradient(135deg, #059669, #10B981); box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); }
+.btn-danger { background: linear-gradient(135deg, #BE123C, #E11D48); box-shadow: 0 4px 15px rgba(190, 18, 60, 0.4); }
+.btn-warning { background: linear-gradient(135deg, #F59E0B, #D97706); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); color: black; }
+.btn-link { background: transparent; color: #9CA3AF; border: none; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-link:hover { color: #00F0FF; }
+.modal-buttons { display: flex; gap: 10px; width: 100%; justify-content: center; }
+.main-container { display: flex; height: 100vh; width: 100vw; padding: 15px; box-sizing: border-box; gap: 15px; position: relative; overflow: hidden; }
+.sidebar { width: 280px; flex-shrink: 0; background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; box-sizing: border-box; padding: 20px 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); transition: left 0.3s ease; z-index: 200; height: 100%; }
+.chat-area { flex: 1; min-width: 0; background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); overflow: hidden; position: relative; height: 100%; }
+.right-sidebar { width: 250px; flex-shrink: 0; background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; box-sizing: border-box; padding: 20px 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); transition: right 0.3s ease; z-index: 200; height: 100%; }
+.sidebar-overlay, .right-sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 199; backdrop-filter: blur(3px); }
+.sidebar-brand { text-align: center; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.user-status { padding: 20px 0 10px 0; font-size: 14px; font-weight: 700; color: #E5E7EB; display: flex; align-items: center; gap: 8px; }
+.status-dot { width: 10px; height: 10px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 10px #10b981; animation: pulseDot 2s infinite; flex-shrink: 0;}
+.status-dot.offline { background-color: #6B7280; box-shadow: none; animation: none; }
+.admin-badge { background: linear-gradient(135deg, #EF4444, #9F1239); color: white; font-size: 9px; padding: 2px 5px; border-radius: 5px; margin-right: 5px; font-weight: 800; display: inline-block; vertical-align: middle; }
+.b-owner { background: linear-gradient(135deg, #BE123C, #E11D48); box-shadow: 0 0 8px rgba(225, 29, 72, 0.5); }
+.b-admin { background: linear-gradient(135deg, #6D28D9, #4C1D95); box-shadow: 0 0 8px rgba(109, 40, 217, 0.5); }
+.b-sys { background: linear-gradient(135deg, #F59E0B, #D97706); color: black; }
+@keyframes pulseDot { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+.sidebar-section { padding: 10px 0; }
+.sidebar-section h3 { font-size: 11px; color: #9CA3AF; margin: 0 0 10px 0; letter-spacing: 1px; text-transform: uppercase; }
+.channel-btn { width: 100%; text-align: left; background: transparent; color: #D1D5DB; border: none; padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 6px; transition: 0.3s; font-family: 'Poppins', sans-serif; display: flex; justify-content: space-between; align-items: center; position: relative;}
+.channel-btn.active { background: linear-gradient(90deg, rgba(109, 40, 217, 0.6), transparent); color: #00F0FF; border-left: 4px solid #00F0FF; }
+.channel-btn:hover { background: rgba(255, 255, 255, 0.05); }
+.unread-badge { background: #EF4444; color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; box-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+.chat-header { height: 65px; min-height: 65px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.mobile-menu-btn { display: none; background: transparent; border: none; color: #00F0FF; font-size: 24px; cursor: pointer; padding: 0; }
+.mobile-users-btn { display: none; background: transparent; border: none; color: #FCD34D; font-size: 20px; cursor: pointer; padding: 0; }
+.chat-header h2 { font-size: 16px; font-weight: 700; margin: 0; color: #00F0FF; text-shadow: 0 0 10px rgba(0,240,255,0.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.room-code-badge { background: rgba(245, 158, 11, 0.2); border: 1px solid #F59E0B; color: #FCD34D; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+.search-bar { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: white; padding: 8px 15px; border-radius: 20px; width: 140px; outline: none; font-family: 'Poppins', sans-serif; font-size: 12px; transition: 0.3s; }
+.search-bar:focus { border-color: #6D28D9; width: 180px; }
+.pinned-bar { background: rgba(109, 40, 217, 0.15); border-bottom: 1px solid rgba(109, 40, 217, 0.4); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; position: relative; cursor: pointer; transition: 0.2s; }
+.pinned-bar:hover { background: rgba(109, 40, 217, 0.25); }
+.pinned-left { display: flex; align-items: center; gap: 15px; overflow: hidden; flex: 1; }
+.pinned-icon { font-size: 20px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+.pinned-content { display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+.pinned-title { font-size: 10px; font-weight: 800; color: #00F0FF; text-transform: uppercase; margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+.pinned-badge { background: #00F0FF; color: #000; padding: 1px 5px; border-radius: 5px; font-size: 9px; }
+.pinned-text { font-size: 13px; font-weight: 600; color: #E5E7EB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pinned-dropdown { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: rgba(17, 24, 39, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(109, 40, 217, 0.4); z-index: 50; max-height: 300px; overflow-y: auto; flex-direction: column; }
+.pinned-item { padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+.pinned-item:hover { background: rgba(255,255,255,0.05); }
+.pinned-item-info { flex: 1; overflow: hidden; cursor: pointer; }
+.pinned-item-author { font-size: 11px; color: #00F0FF; font-weight: 700; margin-bottom: 3px; }
+.pinned-item-text { font-size: 13px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.active-event-banner { background: linear-gradient(90deg, #F59E0B, #DC2626); color: white; text-align: center; padding: 10px; font-size: 13px; font-weight: bold; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.1); display: none; }
+.active-event-banner:hover { filter: brightness(1.1); }
+.message-list { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; scroll-behavior: smooth; position: relative; z-index: 10; }
+.msg-row { display: flex; margin-bottom: 20px; align-items: flex-end; animation: popIn 0.3s forwards; transform-origin: bottom; position: relative; }
+.msg-row.me { flex-direction: row-reverse; }
+.avatar { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; margin: 0 10px; flex-shrink: 0; background-size: cover; background-position: center; }
+.clickable-avatar { cursor: pointer; transition: transform 0.2s; }
+.clickable-avatar:hover { transform: scale(1.1); box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+.msg-content { display: flex; flex-direction: column; max-width: 75%; position: relative; }
+.msg-row.me .msg-content { align-items: flex-end; }
+.msg-header { display: flex; align-items: center; margin-bottom: 5px; }
+.msg-row.me .msg-header { flex-direction: row-reverse; }
+.msg-name { font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+.msg-name:hover { color: #00F0FF; }
+.msg-row.other .msg-name { color: #D1D5DB; margin-right: 8px; }
+.msg-row.me .msg-name { color: #00F0FF; margin-left: 8px; }
+.msg-time { font-size: 10px; color: #6B7280; }
+.bubble { padding: 10px 15px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; position: relative; }
+.msg-row.other .bubble { background: rgba(31, 41, 55, 0.9); border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.08); }
+.msg-row.me .bubble { background: linear-gradient(135deg, #6D28D9, #4C1D95); border-bottom-right-radius: 4px; border: 1px solid rgba(109, 40, 217, 0.5); }
+.msg-row.system { align-items: center; justify-content: center; width: 100%; margin-bottom: 15px; }
+.msg-row.system .bubble { background: rgba(245, 158, 11, 0.15); border: 1px solid #F59E0B; color: #FCD34D; font-weight: 600; font-size: 12px; text-align: center; max-width: 90%; border-radius: 10px; padding: 8px 15px; }
+.tag-highlight { background: rgba(245, 158, 11, 0.3); color: #FCD34D; font-weight: bold; padding: 0 4px; border-radius: 4px; }
+.code-block { background: #0F172A; border-left: 3px solid #00F0FF; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 12px; color: #38BDF8; white-space: pre-wrap; overflow-x: auto; margin: 8px 0; }
+.poll-box { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; margin-top: 5px; width: 280px; max-width: 100%; }
+.poll-q { font-weight: 700; color: #FCD34D; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
+.poll-opt { position: relative; background: rgba(255,255,255,0.05); border-radius: 8px; margin-bottom: 8px; cursor: pointer; overflow: hidden; transition: 0.2s; border: 1px solid transparent; }
+.poll-opt:hover { background: rgba(255,255,255,0.1); }
+.poll-opt.picked { border-color: #00F0FF; }
+.poll-bar { position: absolute; top: 0; left: 0; height: 100%; background: rgba(109, 40, 217, 0.4); z-index: 1; transition: width 0.3s; }
+.poll-txt { position: relative; z-index: 2; padding: 10px 15px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: white; gap: 10px; }
+.poll-txt span:first-child { flex: 1; word-wrap: break-word; }
+.youtube-preview { width: 300px; height: 170px; max-width: 100%; border-radius: 10px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); }
+.seen-container { display: flex; justify-content: flex-end; gap: 3px; margin-top: 4px; width: 100%; }
+.seen-avatar { width: 16px; height: 16px; border-radius: 8px; font-size: 8px; display: flex; align-items: center; justify-content: center; color: white; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1); }
+.bubble img { max-width: 100%; border-radius: 10px; display: block; margin-top: 5px; }
+.quote-box { background: rgba(0, 0, 0, 0.3); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #00F0FF; }
+.quote-author { font-size: 11px; font-weight: 700; color: #00F0FF; margin-bottom: 2px; }
+.quote-text { font-size: 12px; font-style: italic; color: #D1D5DB; }
+.msg-actions { display: flex; gap: 5px; margin: 0 10px; opacity: 1; transition: 0.2s; }
+.action-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #D1D5DB; cursor: pointer; font-size: 11px; padding: 4px 8px; border-radius: 8px; font-family: 'Poppins', sans-serif; font-weight: 600; }
+.reaction-bar-hover { display: none; position: absolute; top: -15px; right: 10px; background: rgba(17, 24, 39, 0.95); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 4px 8px; gap: 8px; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+.msg-row.me .reaction-bar-hover { right: auto; left: 10px; }
+.msg-row:hover .reaction-bar-hover { display: flex; }
+.react-emj { cursor: pointer; font-size: 14px; transition: 0.2s; user-select: none; }
+.react-emj:hover { transform: scale(1.4); }
+.reactions-display { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.reaction-pill { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 2px 8px; font-size: 11px; display: flex; align-items: center; gap: 4px; cursor: pointer; color: white; transition: 0.2s; }
+.reaction-pill:hover { background: rgba(255,255,255,0.1); }
+.reaction-pill.active { border-color: #00F0FF; background: rgba(0, 240, 255, 0.15); color: #00F0FF; }
+.input-area-wrapper { margin: 0 15px 15px 15px; background: rgba(31, 41, 55, 0.9); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; position: relative; z-index: 10; }
+.reply-indicator { background: rgba(0, 0, 0, 0.3); padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.reply-indicator span { font-size: 12px; font-weight: 600; color: #00F0FF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%; }
+.cancel-reply-btn { background: transparent; border: none; color: #9CA3AF; cursor: pointer; font-size: 16px; }
+.input-frame { display: flex; align-items: center; padding: 8px 12px; }
+.attach-btn, .emoji-btn { background: transparent; border: none; color: #9CA3AF; font-size: 20px; cursor: pointer; padding: 0 8px; }
+.emoji-picker-modal, .command-picker-modal { position: absolute; bottom: 100%; left: 0; background: rgba(17, 24, 39, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 10; margin-bottom: 10px; width: 100%; box-sizing: border-box; display: none; }
+.emoji-picker-modal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.command-picker-modal { display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto; }
+.emoji-item { font-size: 22px; cursor: pointer; text-align: center; user-select: none; }
+.command-item { padding: 10px; border-radius: 10px; cursor: pointer; color: #D1D5DB; display: flex; flex-direction: column; }
+.command-item:hover { background: rgba(109, 40, 217, 0.3); color: white; }
+.command-name { font-weight: 700; color: #00F0FF; font-size: 13px; margin-bottom: 2px;}
+.command-desc { font-size: 10px; color: #9CA3AF;}
+.input-frame input[type="text"] { flex: 1; background: transparent; border: none; color: white; font-size: 14px; padding: 0 10px; outline: none; font-family: 'Poppins', sans-serif; min-width: 0; }
+.btn-send { background: linear-gradient(135deg, #00F0FF, #6D28D9); color: #fff; border: none; padding: 8px 18px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; font-family: 'Poppins', sans-serif; white-space: nowrap; margin-left: 5px; }
+.member-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+.member-info { display: flex; flex-direction: column; }
+.member-name-text { font-size: 13px; font-weight: 600; color: #E5E7EB; cursor: pointer; transition: 0.2s; }
+.member-name-text:hover { color: #00F0FF; }
+.member-status-text { font-size: 10px; color: #9CA3AF; font-style: italic; margin-top: 2px; }
+.admin-room-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); }
+.admin-room-info { display: flex; flex-direction: column; }
+.admin-room-name { font-weight: 700; color: #00F0FF; font-size: 14px; margin-bottom: 3px; }
+.admin-room-details { font-size: 11px; color: #9CA3AF; }
+.admin-room-actions { display: flex; gap: 5px; }
+.profile-card { width: 360px; padding: 0; overflow: hidden; border-radius: 20px; position: relative; transition: 0.3s; display: flex; flex-direction: column; min-height: 520px; background: #111827; }
+.profile-card.supreme { border: 2px solid transparent; animation: supremeBorder 3s linear infinite; }
+.profile-card.admin { border: 2px solid #8B5CF6; box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+.profile-card.member { border: 2px solid #374151; }
+/* --- ĐỊNH NGHĨA 3 NỀN GIF MỚI CHO DEV --- */
+.profile-card.profile-bg-gojo-eyes { background-image: url('path/to/image_9.png') !important; background-size: cover !important; background-position: center !important; border: 2px solid #00F0FF !important; }
+.profile-card.profile-bg-gojo-eyes { background-image: url('./gojo.gif') !important; background-size: cover !important; background-position: center !important; border: 2px solid #00F0FF !important; }
+.profile-card.profile-bg-gojo-smile { background-image: url('./gojo2.gif') !important; background-size: cover !important; background-position: center !important; border: 2px solid #A855F7 !important; }
+.profile-card.profile-bg-haku-dragon { background-image: url('./dragon.gif') !important; background-size: cover !important; background-position: center !important; border: 2px solid #FCD34D !important; }
+.profile-card.profile-bg-galaxy { background: radial-gradient(circle at 50% 50%, #312e81, #111827); position: relative; }
+.profile-card.profile-bg-galaxy::before { content: ''; position: absolute; width: 200%; height: 200%; top: -50%; left: -50%; background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2px 2px at 60px 80px, #fff, transparent), radial-gradient(2px 2px at 100px 40px, #fff, transparent); background-size: 150px 150px; opacity: 0.5; pointer-events: none; }
+.profile-card.profile-bg-cyberpunk { background: repeating-linear-gradient(45deg, #111827, #111827 10px, #db2777 10px, #db2777 20px, #0284c7 20px, #0284c7 30px); background-size: 42px 42px; }
+.profile-card.profile-bg-golden { background: linear-gradient(135deg, #78350f, #fcd34d, #78350f, #fef3c7, #78350f); background-size: 300% 300%; animation: bgGold 3s ease infinite; }
+.profile-card.profile-bg-blizzard { background: linear-gradient(180deg, #0f172a, #0369a1); position: relative; }
+.profile-card.profile-bg-blizzard::before { content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0; background-image: radial-gradient(3px 3px at 20px 30px, #fff, transparent), radial-gradient(4px 4px at 60px 80px, #fff, transparent), radial-gradient(2px 2px at 100px 40px, #fff, transparent); background-size: 150px 150px; opacity: 0.8; pointer-events: none; }
+.profile-card.profile-bg-thunder { animation: bgThunder 4s infinite; }
+.profile-card.profile-bg-abyss { background: radial-gradient(circle at center, #4c1d95, #000000); background-size: 200% 200%; animation: bgAbyss 4s ease infinite alternate; }
+.profile-card.profile-bg-admin1 { background: linear-gradient(135deg, #4c1d95, #2563eb); }
+.profile-card.profile-bg-admin2 { background: linear-gradient(135deg, #0f766e, #047857); }
+.profile-card.profile-bg-admin3 { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+.profile-card.profile-bg-member1 { background: #1f2937; }
+.profile-card.profile-bg-member2 { background: #374151; }
+.profile-card.profile-bg-vip1 { background: linear-gradient(135deg, #1F2937, #111827); border: 2px solid #4B5563; }
+.profile-card.profile-bg-vip2 { background: linear-gradient(135deg, #064E3B, #022C22); border: 2px solid #059669; }
+.c-vip1 { background: linear-gradient(135deg, #1F2937, #111827); border: 2px solid #4B5563; }
+.c-vip2 { background: linear-gradient(135deg, #064E3B, #022C22); border: 2px solid #059669; }
+
+.profile-inner-content { flex: 1; display: flex; flex-direction: column; background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border-radius: 18px; margin: 1px; z-index: 5; position: relative; transition: 0.3s; }
+/* Nick Dev Supreme: Gỡ bỏ độ mờ (blur), làm tối nền 1 tí để nổi chữ */
+.profile-card.supreme .profile-inner-content { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(0px); }
+/* Đổ bóng đen cực mạnh cho toàn bộ chữ của Dev để chống chói từ nền GIF */
+.profile-card.supreme .profile-display-name, 
+.profile-card.supreme .profile-tag-id, 
+.profile-card.supreme .stat-num, 
+.profile-card.supreme .stat-lbl, 
+.profile-card.supreme .profile-status, 
+.profile-card.supreme .profile-date, 
+.profile-card.supreme .profile-bio-text,
+.profile-card.supreme .profile-bio-title,
+.profile-card.supreme .bg-picker-title { 
+    text-shadow: 2px 2px 4px #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0px 0px 10px #000 !important; 
+    color: #FFF !important; 
+}
+/* Style cho viền tròn rỗng Neon */
+.profile-ring { width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; background: transparent; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; }
+.profile-ring.active { transform: scale(1.2); box-shadow: 0 0 15px rgba(255,255,255,0.4); }.profile-top-spacer { height: 60px; width: 100%; position: relative; }
+.profile-avatar-container { position: absolute; bottom: -45px; left: 50%; transform: translateX(-50%); z-index: 10;}
+.profile-avatar { width: 90px; height: 90px; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; color: white; background-size: cover; background-position: center; border: 4px solid rgba(17, 24, 39, 0.8); position: relative; z-index: 2; }
+.avatar-supreme { border-color: transparent; }
+.profile-info { flex: 1; padding: 55px 20px 20px 20px; text-align: center; }
+.profile-name-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 5px; }
+.profile-display-name { font-size: 24px; font-weight: 800; color: white; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+.profile-tag-id { font-size: 13px; color: #9CA3AF; font-weight: 600; margin-bottom: 5px; }
+.profile-role-badge { margin-bottom: 10px; }
+.profile-stats-row { display: flex; justify-content: center; gap: 30px; margin-bottom: 15px; }
+.stat-box { text-align: center; }
+.stat-num { font-size: 18px; font-weight: 800; color: white; }
+.stat-lbl { font-size: 10px; color: #9CA3AF; text-transform: uppercase; font-weight: 600; }
+.profile-actions { display: flex; gap: 10px; margin-bottom: 15px; justify-content: center; }
+.btn-follow { background: rgba(16, 185, 129, 0.2); border: 1px solid #10B981; color: #10B981; padding: 6px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; transition: 0.2s; flex: 1; }
+.btn-follow.active { background: #10B981; color: white; }
+.btn-like { background: rgba(239, 68, 68, 0.2); border: 1px solid #EF4444; color: #EF4444; padding: 6px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; transition: 0.2s; flex: 1; }
+.btn-like.active { background: #EF4444; color: white; }
+.profile-status { font-size: 13px; color: #E5E7EB; font-style: italic; margin-bottom: 5px; }
+.profile-date { font-size: 11px; color: #6B7280; font-weight: 600; margin-bottom: 15px; }
+.profile-bio-container { border-top: 1px solid rgba(255,255,255,0.05); text-align: left; padding-top: 15px; }
+.profile-bio-title { font-size: 11px; font-weight: bold; color: #9CA3AF; margin-bottom: 5px; text-transform: uppercase; }
+.profile-bio-text { font-size: 13px; color: #E5E7EB; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; min-height: 20px; }
+.bio-edit-input { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 8px; padding: 10px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; resize: none; display: none; box-sizing: border-box; }
+.bg-picker-container { margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); text-align: left; display: none; }
+.bg-picker-title { font-size: 11px; font-weight: bold; color: #9CA3AF; margin-bottom: 10px; text-transform: uppercase; }
+.bg-picker-list { display: flex; gap: 8px; flex-wrap: wrap; }
+.bg-circle { width: 30px; height: 30px; border-radius: 15px; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+.bg-circle:hover { transform: scale(1.2); }
+.bg-circle.active { border-color: white; box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+/* UI riêng cho Dev: Khung chọn chữ nhật, Giảm mờ ảnh, Đổ bóng chữ & Vòng Neon */
+.bg-rect { width: calc(33.33% - 6px); height: 45px; border-radius: 6px; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); transition: 0.2s; background-size: cover; background-position: center; box-sizing: border-box; }
+.bg-rect:hover { transform: scale(1.05); }
+.bg-rect.active { border-color: #00F0FF; box-shadow: 0 0 10px #00F0FF; border-width: 2px; }
+.profile-card.supreme .profile-inner-content { background: rgba(17, 24, 39, 0.3); backdrop-filter: blur(3px); }
+.profile-card.supreme .profile-bio-text, .profile-card.supreme .stat-num, .profile-card.supreme .stat-lbl, .profile-card.supreme .profile-date, .profile-card.supreme .profile-display-name, .profile-card.supreme .profile-tag-id, .profile-card.supreme .profile-status { text-shadow: 0 2px 4px #000, 0 0 10px #000, 0 0 20px #000; font-weight: bold; color: #FFF; }
+.profile-card.supreme .profile-bio-title, .profile-card.supreme .bg-picker-title { text-shadow: 0 2px 4px #000, 0 0 10px #000; color: #FFF; font-weight: 900; }
+.profile-ring { width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; background: transparent; box-sizing: border-box; }
+.profile-ring:hover { transform: scale(1.1); }
+.profile-ring.active { box-shadow: inset 0 0 10px rgba(255,255,255,0.5), 0 0 10px rgba(255,255,255,0.5); transform: scale(1.1); }
+.btn-edit-avatar { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px 15px; border-radius: 10px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; transition: 0.3s; margin-top: 15px; width: 100%; }
+.btn-edit-avatar:hover { background: rgba(255,255,255,0.2); }
+.identity-edit-form { display: none; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.id-input { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px 12px; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; text-align: center; }
+.id-input:focus { border-color: #00F0FF; }
+.btn-small-edit { background: transparent; border: none; color: #9CA3AF; cursor: pointer; font-size: 11px; text-decoration: underline; margin-top: 2px; }
+.btn-small-edit:hover { color: #00F0FF; }
+.cooldown-warning { font-size: 10px; color: #EF4444; font-style: italic; }
+body.is-banned .message-list { filter: blur(6px); pointer-events: none; user-select: none; }
+body.is-banned .input-area-wrapper { pointer-events: none; opacity: 0.5; }
+.banned-banner { display: none; background: #EF4444; color: white; text-align: center; padding: 10px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.5); z-index: 100; position: relative; }
+body.is-banned .banned-banner { display: block; }
+@keyframes screenShake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+.shake-screen { animation: screenShake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+.dev-supreme-banner { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; background: rgba(0,0,0,0.85); border: 2px solid #ff0055; box-shadow: 0 0 50px #ff0055; color: #fff; font-size: 24px; font-weight: 900; padding: 20px 40px; border-radius: 20px; text-align: center; text-transform: uppercase; animation: popIn 0.5s forwards, supremeBorder 2s infinite, fadeOut 1s forwards 3.5s; pointer-events: none; backdrop-filter: blur(10px); }
+.bubble-dev { background: linear-gradient(135deg, #111, #333) !important; border: 2px solid transparent !important; animation: supremeBorder 3s linear infinite !important; color: #fff; font-weight: bold; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+.frozen-input { background: rgba(239, 68, 68, 0.1) !important; cursor: not-allowed; }
+.frozen-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); z-index: 5; display: flex; align-items: center; justify-content: center; color: #EF4444; font-weight: 900; font-size: 14px; pointer-events: none; border-radius: 20px; backdrop-filter: blur(2px); border: 1px solid #EF4444; text-shadow: 0 0 10px #EF4444; }
+@keyframes burnFx { 0% { opacity: 0; background-position: 0% 100%; transform: scale(1.1); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; background-position: 0% 0%; transform: scale(1); } }
+.fx-fire { position: fixed; inset: 0; z-index: 9998; pointer-events: none; background: radial-gradient(circle at bottom, rgba(255,69,0,0.5) 0%, rgba(255,0,0,0.2) 50%, transparent 80%); mix-blend-mode: screen; animation: burnFx 4s ease-out forwards; }
+.fx-fire-particle { position: absolute; bottom: -20px; width: 8px; height: 8px; background: #ffaa00; border-radius: 50%; box-shadow: 0 0 10px #ff0000, 0 0 20px #ff4500; opacity: 0; filter: blur(1px); animation: floatUp 3s ease-in forwards; }
+@keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-100vh) scale(0.2); opacity: 0; } }
+@keyframes iceFx { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.fx-ice { position: fixed; inset: 0; z-index: 9998; pointer-events: none; box-shadow: inset 0 0 150px rgba(0, 255, 255, 0.5); background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,200,255,0.1)); backdrop-filter: blur(2px) contrast(1.1); animation: iceFx 4s ease-out forwards; }
+.fx-ice-particle { position: absolute; top: -20px; width: 3px; height: 15px; background: #ffffff; box-shadow: 0 0 10px #00ffff; opacity: 0; animation: fallDown 1s linear forwards; transform: rotate(20deg); }
+@keyframes fallDown { 0% { transform: translateY(0) rotate(20deg); opacity: 1; } 100% { transform: translateY(120vh) rotate(20deg); opacity: 0; } }
+@keyframes thunderFlash { 0%, 9%, 11%, 19%, 21%, 100% { background-color: transparent; } 10%, 20% { background-color: rgba(255,255,255,0.8); } }
+.fx-thunder { position: fixed; inset: 0; z-index: 9998; pointer-events: none; animation: thunderFlash 3s forwards, screenShake 0.5s infinite; }
+.slow-mode-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 5; display: none; align-items: center; justify-content: center; color: #F59E0B; font-weight: 900; font-size: 14px; pointer-events: none; border-radius: 20px; backdrop-filter: blur(2px); border: 1px solid #F59E0B; text-shadow: 0 0 10px #F59E0B; }
+.slow-mode-active .slow-mode-overlay { display: flex; }
+.slow-mode-active #msg-input, .slow-mode-active button { pointer-events: none; opacity: 0.5; }
+.event-modal { background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000; position: fixed; inset: 0; }
+.event-title { font-size: 30px; font-weight: 900; color: #EF4444; text-shadow: 0 0 20px #EF4444; margin-bottom: 10px; animation: popIn 0.5s; text-transform: uppercase; }
+.event-desc { color: #FCD34D; font-size: 14px; text-align: center; max-width: 80%; margin-bottom: 20px; line-height: 1.5; font-weight: 600; }
+.event-timer { font-size: 24px; font-weight: bold; color: #00F0FF; margin-bottom: 20px; }
+.event-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+.event-box { width: 60px; height: 60px; background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4); transition: 0.2s; position: relative; }
+.event-box:hover { transform: scale(1.1) translateY(-5px); }
+.event-box.opened { background: #374151; box-shadow: none; cursor: not-allowed; transform: none; }
+.winner-badge { background: linear-gradient(90deg, #FCD34D, #F59E0B); color: #000; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 4px; font-weight: 900; text-transform: uppercase; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); vertical-align: middle; display: inline-block; animation: pulseDot 2s infinite; }
+.announce-banner { position: fixed; top: 0; left: 0; width: 100%; background: #EF4444; color: white; text-align: center; padding: 12px; font-size: 15px; font-weight: 900; z-index: 10001; transform: translateY(-100%); transition: 0.3s; box-shadow: 0 5px 20px rgba(239,68,68,0.5); display: flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; }
+.announce-banner.show { transform: translateY(0); }
+.active-event-banner { background: linear-gradient(90deg, #F59E0B, #DC2626); color: white; text-align: center; padding: 10px; font-size: 13px; font-weight: bold; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.1); display: none; }
+.active-event-banner:hover { filter: brightness(1.1); }
+.lb-item { display: flex; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+.lb-rank { font-size: 16px; font-weight: 900; color: #FCD34D; width: 30px; text-align: center; margin-right: 10px; }
+.lb-rank-1 { color: #FBBF24; text-shadow: 0 0 10px rgba(251,191,36,0.5); font-size: 20px; }
+.lb-rank-2 { color: #9CA3AF; text-shadow: 0 0 10px rgba(156,163,175,0.5); font-size: 18px; }
+.lb-rank-3 { color: #D97706; text-shadow: 0 0 10px rgba(217,119,6,0.5); font-size: 18px; }
+.lb-info { flex: 1; display: flex; align-items: center; overflow: hidden; }
+.lb-score { background: rgba(245,158,11,0.2); border: 1px solid #F59E0B; color: #FCD34D; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; }
+.new-msg-toast { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(109, 40, 217, 0.95); backdrop-filter: blur(10px); color: white; padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); z-index: 100; border: 1px solid #00F0FF; display: flex; align-items: center; gap: 5px; animation: popIn 0.3s; }
+.new-msg-toast:hover { background: #00F0FF; color: #000; }
+.shop-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: 0.3s; }
+.shop-item:hover { background: rgba(255,255,255,0.1); transform: translateY(-3px); }
+.shop-item-preview { width: 80px; height: 80px; border-radius: 40px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 24px; }
+.shop-item-name { font-size: 14px; font-weight: 700; color: white; margin-bottom: 5px; }
+.shop-item-price { font-size: 12px; color: #FCD34D; font-weight: bold; margin-bottom: 10px; }
+.baucua-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.baucua-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+.baucua-item:hover { background: rgba(255,255,255,0.1); border-color: #FCD34D; }
+.baucua-icon { font-size: 30px; margin-bottom: 5px; }
+.baucua-name { font-size: 12px; font-weight: bold; color: white; text-transform: uppercase; }
+.baucua-bet { font-size: 10px; color: #FCD34D; margin-top: 5px; }
+.baucua-dice-box { display: flex; justify-content: center; gap: 15px; margin: 15px 0; }
+.baucua-dice { width: 50px; height: 50px; background: #1F2937; border: 2px solid #FCD34D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; animation: popIn 0.5s; }
+.btn-logout { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); color: #EF4444; width: 100%; padding: 12px; border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; text-transform: uppercase; }
+.btn-logout:hover { background: #EF4444; color: white; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+
+@media (max-width: 768px) {
+    .main-container { padding: 0; gap: 0; }
+    .sidebar { position: fixed; left: -100%; top: 0; width: 80%; max-width: 300px; border-radius: 0 20px 20px 0; border: none; box-shadow: 5px 0 20px rgba(0,0,0,0.5); }
+    .sidebar.active { left: 0; }
+    .right-sidebar { position: fixed; right: -100%; top: 0; width: 80%; max-width: 300px; border-radius: 20px 0 0 20px; border: none; box-shadow: -5px 0 20px rgba(0,0,0,0.5); }
+    .right-sidebar.active { right: 0; }
+    .sidebar-overlay.active { display: block; }
+    .right-sidebar-overlay.active { display: block; }
+    .mobile-menu-btn, .mobile-users-btn { display: block; }
+    .chat-area { border-radius: 0; border: none; height: 100vh; }
+    .chat-header h2 { max-width: 120px; font-size: 14px; }
+    .search-bar { width: 100px; padding: 6px 10px; font-size: 11px; }
+    .search-bar:focus { width: 130px; }
+    .msg-content { max-width: 85%; }
+    .input-area-wrapper { margin: 10px; }
+    .emoji-picker-modal { grid-template-columns: repeat(5, 1fr); }
+    .action-btn { font-size: 10px; padding: 3px 6px; }
+    .btn-send { padding: 8px 12px; font-size: 12px; }
+    .event-grid { grid-template-columns: repeat(4, 1fr); } 
+    .event-box { width: 50px; height: 50px; font-size: 24px; }
+    .shop-card { width: 95%; padding: 20px; }
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div id="toast-container"></div>
+<div id="custom-prompt-modal" class="modal-overlay" style="display: none; z-index: 2000;">
+    <div class="auth-card modal-card" style="width: 350px; border-color: #00F0FF; box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);">
+        <h2 class="modal-title" id="prompt-title" style="font-size: 16px;">Nhập thông tin</h2>
+        <input type="number" id="prompt-input" placeholder="Nhập số..." onkeypress="if(event.key === 'Enter') document.getElementById('prompt-confirm-btn').click()" style="text-align: center; font-size: 16px; font-weight: bold; color: #FCD34D; background: rgba(0,0,0,0.5);">
+        <div class="modal-buttons" style="margin-top: 15px;">
+            <button class="btn-success" onclick="confirmCustomPrompt()">Xác nhận</button>
+            <button class="btn-danger" onclick="closeCustomPrompt()">Hủy</button>
+        </div>
+    </div>
+</div>
+<div id="announce-banner" class="announce-banner"></div>
+<div id="event-modal" class="event-modal" style="display:none;">
+    <div class="event-title">🚨 CÓ KÈO THƠM 🚨</div>
+    <div class="event-desc">Luật chơi: Admin Tiến vừa rải 10 hộp quà. Chỉ có đúng 2 hộp chứa thẻ WINNER. Mỗi người chỉ được bốc 1 hộp. Ai nhân phẩm tốt thì húp!</div>
+    <div class="event-timer">⏳ Còn lại: <span id="event-countdown">30</span>s</div>
+    <div id="event-grid" class="event-grid"></div>
+    <button class="btn-danger" style="width: auto; padding: 5px 20px; margin-top: 30px;" onclick="document.getElementById('event-modal').style.display='none'">Đóng tạm</button>
+</div>
+<div id="leaderboard-modal" class="modal-overlay" style="display: none; z-index: 1000;">
+    <div class="auth-card modal-card" style="width: 450px; max-width: 95%;">
+        <h2 class="modal-title">🏆 BẢNG VINH DANH</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="color:#FCD34D; font-size:12px; font-weight:bold;">TOP <span id="lb-limit-disp">50</span> NGƯỜI CHIẾN THẮNG</span>
+            <button id="btn-lb-setting" class="action-btn" style="display:none; margin:0;" onclick="toggleLbSetting()">Cài đặt</button>
+        </div>
+        <div id="lb-setting-wrap" style="display:none; margin-bottom:15px; background:rgba(0,0,0,0.3); padding:10px; border-radius:8px;">
+            <span style="color:white; font-size:12px;">Số lượng hiển thị (ví dụ 10, 50, 100):</span>
+            <div style="display:flex; gap:5px; margin-top:5px;">
+                <input type="number" id="lb-limit-input" style="margin:0; height:30px;" min="1" max="500">
+                <button class="btn-success" style="width:60px; height:30px; margin:0;" onclick="saveLbLimit()">Lưu</button>
+            </div>
+        </div>
+        <div id="leaderboard-list" style="width: 100%; max-height: 300px; overflow-y: auto; margin-bottom: 15px; display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="modal-buttons">
+            <button class="btn-danger" style="margin: 0;" onclick="closeLeaderboard()">Đóng</button>
+        </div>
+    </div>
+</div>
+<div id="wheel-modal" class="modal-overlay" style="display: none; z-index: 1000;">
+    <div class="auth-card modal-card" style="width: 400px; max-width: 95%;">
+        <h2 class="modal-title">🎡 VÒNG QUAY NHÂN PHẨM</h2>
+        <div style="text-align:center; color:#9CA3AF; font-size:13px; margin-bottom:10px;">Giá 1 lần quay: <span id="wheel-cost-disp" style="color:#FCD34D; font-weight:bold;">50 Xu</span></div>
+        <div style="text-align:center; color:#10B981; font-size:11px; margin-bottom:15px;">Bạn đang có: <span id="wheel-my-coin">0</span> Xu</div>
+        <div class="wheel-grid" id="wheel-grid"></div>
+        <div class="modal-buttons" style="margin-top: 20px;">
+            <button class="btn-primary" id="btn-spin" onclick="spinWheel()">QUAY NGAY</button>
+            <button class="btn-danger" onclick="closeWheel()">Đóng</button>
+        </div>
+        <div id="dev-wheel-controls" style="display:none; margin-top: 15px; gap: 10px;">
+            <button class="btn-warning" style="height:30px; font-size:11px; margin:0;" onclick="editWheelCost()">Sửa Giá</button>
+            <button class="btn-warning" style="height:30px; font-size:11px; margin:0;" onclick="editWheelRewards()">Sửa Thưởng</button>
+        </div>
+    </div>
+</div>
+<div id="shop-modal" class="modal-overlay" style="display: none; z-index: 1000;">
+    <div class="auth-card shop-card">
+        <h2 class="modal-title">🛒 CỬA HÀNG </h2>
+        <div style="text-align:center; color:#9CA3AF; font-size:13px; margin-bottom:20px;">Dùng T-Coin để mua vật phẩm xịn xò. Số dư: <span id="shop-my-coin" style="color:#FCD34D; font-weight:bold;">0 Xu</span></div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%;" id="shop-items-container">
+        </div>
+        <div class="modal-buttons" style="margin-top: 20px;">
+            <button class="btn-danger" style="margin: 0;" onclick="closeShop()">Đóng Cửa Hàng</button>
+        </div>
+    </div>
+</div>
+<div id="auth-container" class="auth-container">
+    <div id="login-frame" class="auth-card">
+        <h1 class="brand-text">T CHAT</h1>
+        <div class="badge">DEV: NGUYỄN ĐỨC TIẾN</div>
+        <input type="email" id="login-email" placeholder="Nhập Email...">
+        <input type="password" id="login-password" placeholder="Nhập Mật khẩu...">
+        <button class="btn-primary" onclick="loginUser()">ĐĂNG NHẬP</button>
+        <button class="btn-link" onclick="showRegister()">Tạo tài khoản mới</button>
+    </div>
+    <div id="register-frame" class="auth-card" style="display: none;">
+        <h1 class="brand-text">ĐĂNG KÝ</h1>
+        <input type="email" id="reg-email" placeholder="Email...">
+        <input type="password" id="reg-password" placeholder="Mật khẩu...">
+        <input type="password" id="reg-confirm" placeholder="Xác nhận mật khẩu...">
+        <button class="btn-success" onclick="registerUser()">ĐĂNG KÝ</button>
+        <button class="btn-link" onclick="showLogin()">Quay lại Đăng nhập</button>
+    </div>
+</div>
+<div id="room-modal" class="modal-overlay" style="display: none;">
+    <div class="auth-card modal-card">
+        <h2 class="modal-title" id="room-modal-title">Tạo phòng mới</h2>
+        <input type="text" id="room-input-val" placeholder="..." onkeypress="if(event.key === 'Enter') document.getElementById('room-confirm-btn').click()">
+        <div id="room-approval-wrap" style="display:none; width:100%; margin-bottom:15px; color:white; font-size:13px; align-items:center; gap:5px;">
+            <input type="checkbox" id="room-approval-cb" style="width:auto; height:auto; margin:0;">
+            <label for="room-approval-cb">Yêu cầu phê duyệt</label>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-success" id="room-confirm-btn">Xác nhận</button>
+            <button class="btn-danger" style="margin-bottom: 15px;" onclick="closeRoomModal()">Hủy</button>
+        </div>
+    </div>
+</div>
+<div id="dm-modal" class="modal-overlay" style="display: none;">
+    <div class="auth-card modal-card">
+        <h2 class="modal-title">Chat Riêng (1-1)</h2>
+        <input type="text" id="dm-target-id" placeholder="Nhập ID người nhận (VD: tien_dev)..." onkeypress="if(event.key === 'Enter') confirmDirectMessage()">
+        <div class="modal-buttons">
+            <button class="btn-success" onclick="confirmDirectMessage()">Bắt đầu</button>
+            <button class="btn-danger" onclick="closeDmModal()">Hủy</button>
+        </div>
+    </div>
+</div>
+<div id="admin-panel-modal" class="modal-overlay" style="display: none;">
+    <div class="auth-card admin-panel-card">
+        <h2 class="modal-title">🚀 QUẢN LÝ MÁY CHỦ</h2>
+        <div id="admin-panel-list" style="width: 100%; max-height: 350px; overflow-y: auto; margin-bottom: 20px; padding-right: 5px;"></div>
+        <div class="modal-buttons">
+            <button class="btn-danger" style="margin: 0;" onclick="closeAdminPanel()">Đóng Bảng</button>
+        </div>
+    </div>
+</div>
+<div id="rules-modal" class="modal-overlay" style="display: none; z-index: 1000;">
+    <div class="auth-card modal-card" style="width: 450px; max-width: 95%;">
+        <h2 class="modal-title">📜 NỘI QUY T CHAT</h2>
+        <textarea id="rules-content" readonly style="width: 100%; height: 220px; background: rgba(0,0,0,0.3); color: #E5E7EB; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 15px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; resize: none; margin-bottom: 15px; line-height: 1.5; box-sizing: border-box;"></textarea>
+        <div id="rules-accept-wrap" style="display:none; flex-direction:column; align-items:center; margin-bottom:15px; gap:10px; width:100%;">
+            <label style="color:white; font-size:13px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="cb-accept-rules" style="width:16px; height:16px; margin:0;"> Tôi đã đọc và đồng ý với nội quy
+            </label>
+            <button class="btn-primary" style="margin:0;" onclick="acceptRules()">Xác nhận</button>
+        </div>
+        <div class="modal-buttons" id="rules-normal-buttons">
+            <button class="btn-success" id="btn-save-rules" style="display: none;" onclick="saveRules()">Lưu Nội Quy</button>
+            <button class="btn-danger" id="btn-close-rules" style="margin: 0;" onclick="closeRulesModal()">Đóng</button>
+        </div>
+    </div>
+</div>
+<div id="confirm-modal" class="modal-overlay" style="display: none; z-index: 1000;">
+    <div class="auth-card modal-card" style="border-color: #EF4444; box-shadow: 0 0 30px rgba(239, 68, 68, 0.2);">
+        <h2 class="modal-title" style="color: #EF4444;">⚠️ CẢNH BÁO</h2>
+        <p id="confirm-msg" style="text-align: center; font-size: 14px; margin-bottom: 20px;"></p>
+        <div class="modal-buttons">
+            <button class="btn-danger" id="confirm-yes-btn">Xác nhận</button>
+            <button class="btn-primary" onclick="closeConfirmModal()">Hủy</button>
+        </div>
+    </div>
+</div>
+<div id="transfer-modal" class="modal-overlay" style="display: none; z-index: 1000;">
+    <div class="auth-card modal-card">
+        <h2 class="modal-title" style="color: #F59E0B;">👑 NHƯỢNG QUYỀN</h2>
+        <p style="text-align: center; font-size: 13px; margin-bottom: 15px; color:#D1D5DB;">Bạn phải trao lại quyền Chủ phòng trước khi rời đi.</p>
+        <select id="transfer-user-select"></select>
+        <div class="modal-buttons">
+            <button class="btn-success" onclick="confirmTransferAndLeave()">Xác nhận & Rời</button>
+            <button class="btn-danger" onclick="closeTransferModal()">Hủy</button>
+        </div>
+    </div>
+</div>
+<div id="settings-modal" class="modal-overlay" style="display: none;">
+    <div class="auth-card modal-card" style="width: 400px; max-width: 95%;">
+        <h2 class="modal-title">⚙️ CÀI ĐẶT PHÒNG</h2>
+        <div style="display:flex; flex-direction:column; gap: 15px; width: 100%; margin-bottom: 20px;">
+            <label style="display:flex; justify-content:space-between; color:white; font-size:13px; cursor:pointer;">
+                Khóa phòng (Không cho ai vào) <input type="checkbox" id="set-lock" style="width:auto; height:auto; margin:0;">
+            </label>
+            <label id="wrap-set-approval" style="display:flex; justify-content:space-between; color:white; font-size:13px; cursor:pointer;">
+                Yêu cầu phê duyệt <input type="checkbox" id="set-approval" style="width:auto; height:auto; margin:0;">
+            </label>
+            <div style="display:flex; justify-content:space-between; color:white; font-size:13px; align-items:center;">
+                Giới hạn thành viên (0 = Vô hạn) <input type="number" id="set-max" min="0" style="width: 60px; height:30px; margin:0; text-align:center; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:5px;">
+            </div>
+            <div style="display:flex; justify-content:space-between; color:white; font-size:13px; align-items:center;">
+                Thời gian chờ (Slow mode - giây) <input type="number" id="set-slow" min="0" max="120" style="width: 60px; height:30px; margin:0; text-align:center; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:5px;">
+            </div>
+        </div>
+        <div id="pending-section" style="width:100%; display:none; flex-direction:column; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+            <h3 style="font-size:12px; color:#00F0FF; margin:0 0 10px 0;">ĐANG CHỜ DUYỆT (<span id="pending-count">0</span>)</h3>
+            <div id="pending-list" style="max-height: 150px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+        <div class="modal-buttons" style="margin-top:15px;">
+            <button class="btn-success" onclick="saveRoomSettings()">Lưu</button>
+            <button class="btn-danger" onclick="closeRoomSettings()">Đóng</button>
+        </div>
+    </div>
+</div>
+<div id="profile-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeProfileModal()">
+    <div id="profile-card" class="profile-card member">
+        <div class="profile-inner-content">
+            <div class="profile-top-spacer">
+                <div class="profile-avatar-container">
+                    <div id="profile-avatar" class="profile-avatar avatar-member"></div>
+                </div>
+            </div>
+            <div class="profile-info">
+                <div id="profile-name-view" class="profile-name-container">
+                    <div id="profile-display-name" class="profile-display-name"></div>
+                    <div id="profile-tag-id" class="profile-tag-id"></div>
+                    <button id="btn-toggle-edit-id" class="btn-small-edit" style="display:none;" onclick="toggleEditIdentity()">Đổi Tên / ID</button>
+                </div>
+                <div id="identity-edit-form" class="identity-edit-form">
+                    <input type="text" id="new-display-name" class="id-input" placeholder="Tên hiển thị mới" maxlength="20">
+                    <input type="text" id="new-tag-id" class="id-input" placeholder="ID mới (viết liền không dấu)" maxlength="15">
+                    <div id="cooldown-warning" class="cooldown-warning"></div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-success" style="height:30px; font-size:11px;" onclick="saveIdentity()">Lưu</button>
+                        <button class="btn-danger" style="height:30px; font-size:11px;" onclick="toggleEditIdentity()">Hủy</button>
+                    </div>
+                </div>
+                <div id="profile-role-badge" class="profile-role-badge"></div>
+                <div class="profile-stats-row">
+                    <div class="stat-box">
+                        <div class="stat-num" id="prof-followers-count">0</div>
+                        <div class="stat-lbl">Người theo dõi</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="prof-likes-count">0</div>
+                        <div class="stat-lbl">Lượt thả tim</div>
+                    </div>
+                </div>
+                <div id="profile-actions-view" class="profile-actions" style="display:none;">
+                    <button id="btn-follow" class="btn-follow" onclick="toggleFollow()">Theo dõi</button>
+                    <button id="btn-like" class="btn-like" onclick="toggleProfileLike()">❤️ Thả tim</button>
+                </div>
+                <div id="profile-status" class="profile-status"></div>
+                <div id="profile-date" class="profile-date">Tham gia: ---</div>
+                <div class="profile-bio-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                        <div class="profile-bio-title">TIỂU SỬ</div>
+                        <button id="btn-edit-bio" class="action-btn" style="display:none;" onclick="toggleEditBio()">Sửa</button>
+                    </div>
+                    <div id="profile-bio-text" class="profile-bio-text">Chưa có tiểu sử...</div>
+                    <textarea id="bio-edit-input" class="bio-edit-input" rows="3" maxlength="150" placeholder="Viết vài dòng giới thiệu bản thân..."></textarea>
+                    <button id="btn-save-bio" class="btn-success" style="display:none; width:100%; height:35px; font-size:12px; margin-top:10px;" onclick="saveBio()">Lưu Tiểu Sử</button>
+                </div>
+                <div id="bg-picker-container" class="bg-picker-container">
+                    <div class="bg-picker-title">ĐỔI NỀN PROFILE</div>
+                    <div id="bg-picker-list" class="bg-picker-list"></div>
+                </div>
+                <div id="effect-pickers-container" style="display:none; margin-top:15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top:15px;">
+                    <div class="bg-picker-title" style="margin-bottom: 5px;">ĐỔI HIỆU ỨNG TÊN</div>
+                    <div id="name-eff-list" class="bg-picker-list" style="margin-bottom: 10px;"></div>
+                    <div class="bg-picker-title" id="aura-title" style="margin-bottom: 5px;">ĐỔI VIỀN AVATAR (SUPREME)</div>
+                    <div id="aura-eff-list" class="bg-picker-list"></div>
+                </div>
+                <button id="btn-edit-avatar" class="btn-edit-avatar" style="display:none;" onclick="document.getElementById('avatar-upload-input').click()">Đổi Avatar 📸</button>
+                <input type="file" id="avatar-upload-input" accept="image/*" style="display:none;" onchange="uploadAvatar(event)">
+            </div>
+        </div>
+    </div>
+</div>
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar('left')"></div>
+<div id="right-sidebar-overlay" class="right-sidebar-overlay" onclick="toggleSidebar('right')"></div>
+<div id="main-container" class="main-container" style="display: none;">
+    <aside class="sidebar" id="mobile-sidebar">
+        <div class="sidebar-brand">
+            <h1 class="brand-text" style="font-size: 30px; margin:0;">T CHAT</h1>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; margin: 15px 0;">
+            <div class="avatar clickable-avatar avatar-node" style="margin:0;" id="me-avt">U</div>
+            <div style="display: flex; flex-direction: column;">
+                <span id="current-user-name" style="font-weight:700; font-size:14px; color:#fff; cursor:pointer;" onclick="openProfileModal(currentUserName)">User</span>
+                <span id="my-coins-disp" class="coin-badge">🪙 0 Xu</span>
+            </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <button class="btn-primary" style="flex:1; height:35px; font-size:12px; margin:0;" onclick="openRoomModal('create')">+ Tạo</button>
+            <button class="btn-success" style="flex:1; height:35px; font-size:12px; margin:0;" onclick="openRoomModal('join')">Vào Mã</button>
+            <button class="btn-danger" style="width:100%; height:35px; font-size:12px; margin:0; background: linear-gradient(135deg, #EC4899, #BE123C);" onclick="openDmModal()">🕵️ Chat Riêng</button>
+        </div>
+        <button class="channel-btn" style="background: rgba(245, 158, 11, 0.2); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.5); text-align: center; justify-content: center; margin-bottom: 6px;" onclick="openRulesModal()">
+            📜 NỘI QUY CỘNG ĐỒNG
+        </button>
+        <button class="channel-btn" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.5); text-align: center; justify-content: center; margin-bottom: 6px;" onclick="openLeaderboard()">
+            🏆 BẢNG VINH DANH
+        </button>
+        <button class="channel-btn" style="background: rgba(168, 85, 247, 0.2); color: #D8B4FE; border: 1px solid rgba(168, 85, 247, 0.5); text-align: center; justify-content: center; margin-bottom: 6px;" onclick="openWheel()">
+    🎡 VÒNG QUAY NHÂN PHẨM
+        </button>
+        <button class="channel-btn" style="background: rgba(0, 240, 255, 0.2); color: #00F0FF; border: 1px solid rgba(0, 240, 255, 0.5); text-align: center; justify-content: center; margin-bottom: 10px;" onclick="openShop()">
+            🛒 CỬA HÀNG VIP
+        </button>
+        <button id="btn-admin-panel" class="channel-btn" style="background: rgba(239, 68, 68, 0.2); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.5); display: none; text-align: center; justify-content: center; margin-bottom: 15px;" onclick="openAdminPanel()">👑 QUẢN LÝ MÁY CHỦ</button>
+        <div class="sidebar-section" style="flex:1; overflow-y:auto;">
+            <h3>PHÒNG CỦA BẠN</h3>
+            <div id="room-list-container"></div>
+        </div>
+        <button class="btn-logout" onclick="logoutUser()"> Đăng Xuất</button>
+    </aside>
+    <main class="chat-area">
+        <header class="chat-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar('left')">☰</button>
+                <h2 id="channel-title">Chưa vào phòng</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap: 15px;">
+                <button id="btn-room-settings" style="display:none; background:transparent; border:none; font-size:20px; cursor:pointer;" onclick="openRoomSettings()">⚙️</button>
+                <button id="btn-leave-room" style="display:none; background:none; border:none; font-size:20px; cursor:pointer;" onclick="leaveCurrentRoom()">🚪</button>
+                <button id="btn-delete-room" style="display:none; background:none; border:none; color:#EF4444; font-size:18px; cursor:pointer;" onclick="deleteCurrentRoom()">🗑️</button>
+                <div class="room-code-badge" id="room-code-display" style="display:none;">CODE: ----</div>
+                <button class="mobile-users-btn" onclick="toggleSidebar('right')">👥</button>
+            </div>
+        </header>
+        <div class="banned-banner" id="banned-banner">⛔ BẠN BỊ KICK KHỎI SẢNH CHÍNH, PHẢI CHỜ ADMIN MỞ LẠI ! MỌI TÍNH NĂNG ĐÃ BỊ KHÓA.</div>
+        <div id="pinned-bar" class="pinned-bar" style="display:none;">
+            <div class="pinned-left" onclick="togglePinnedDropdown()">
+                <div class="pinned-icon">📌</div>
+                <div class="pinned-content">
+                    <div class="pinned-title" id="pinned-title-text">Đã ghim tin nhắn</div>
+                    <div class="pinned-text" id="pinned-text">...</div>
+                </div>
+            </div>
+            <button id="btn-unpin-main" class="action-btn" style="display:none; color:#EF4444; border-color:rgba(239,68,68,0.3); flex-shrink:0;" onclick="unpinMessage(currentPinnedKey); event.stopPropagation();">Gỡ</button>
+            <div id="pinned-dropdown" class="pinned-dropdown"></div>
+        </div>
+        <div id="active-event-banner" class="active-event-banner" onclick="document.getElementById('event-modal').style.display='flex'">
+            🎁 SỰ KIỆN ĐANG DIỄN RA: BỐC MẢ NHÂN PHẨM (Bấm để mở)
+        </div>
+        <div id="message-list" class="message-list"></div>
+        <div id="new-msg-toast" class="new-msg-toast" style="display: none;" onclick="scrollToBottom()"><span>0</span> tin nhắn mới ⬇️</div>
+        <div id="typing-indicator" style="display:none; font-size:11px; color:#10B981; font-style:italic; padding: 0 25px 10px 25px;"></div>
+        <div class="input-area-wrapper" id="input-area-wrapper">
+            <div id="slow-mode-overlay" class="slow-mode-overlay">⏳ Đợi <span id="slow-mode-countdown">0</span>s để gửi tiếp...</div>
+            <div id="emoji-picker" class="emoji-picker-modal" style="display: none;">
+                <span class="emoji-item" onclick="insertEmoji('😀')">😀</span><span class="emoji-item" onclick="insertEmoji('😂')">😂</span>
+                <span class="emoji-item" onclick="insertEmoji('🥰')">🥰</span><span class="emoji-item" onclick="insertEmoji('😎')">😎</span>
+                <span class="emoji-item" onclick="insertEmoji('🤔')">🤔</span><span class="emoji-item" onclick="insertEmoji('👍')">👍</span>
+                <span class="emoji-item" onclick="insertEmoji('❤️')">❤️</span><span class="emoji-item" onclick="insertEmoji('🔥')">🔥</span>
+                <span class="emoji-item" onclick="insertEmoji('✨')">✨</span><span class="emoji-item" onclick="insertEmoji('🚀')">🚀</span>
+                <span class="emoji-item" onclick="insertEmoji('🎉')">🎉</span><span class="emoji-item" onclick="insertEmoji('👀')">👀</span>
+            </div>
+            <div id="command-picker" class="command-picker-modal" style="display: none;">
+                <div class="command-item" onclick="insertCommand('/status')"><span class="command-name">/status [nội dung]</span><span class="command-desc">Tạo trạng thái dưới tên</span></div>
+                <div class="command-item" onclick="insertCommand('/poll')"><span class="command-name">/poll [Câu hỏi] | [Lựa 1] | [Lựa 2]</span><span class="command-desc">Tạo bình chọn</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/makeadmin')"><span class="command-name">/makeadmin [ID]</span><span class="command-desc">Cấp quyền ADMIN</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/removeadmin')"><span class="command-name">/removeadmin [ID]</span><span class="command-desc">Tước quyền ADMIN / OWNER</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/kick')"><span class="command-name">/kick [ID]</span><span class="command-desc">Đuổi khỏi phòng</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/unban')"><span class="command-name">/unban [ID]</span><span class="command-desc">Gỡ cấm vào phòng</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/mute')"><span class="command-name">/mute [ID] [phút]</span><span class="command-desc">Cấm chat</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/announce')"><span class="command-name">/announce [tin nhắn]</span><span class="command-desc">Gửi thông báo Hệ thống</span></div>
+                <div class="command-item mod-only" onclick="insertCommand('/clear')"><span class="command-name">/clear</span><span class="command-desc">Xóa sạch toàn bộ tin nhắn</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/freeze')"><span class="command-name">/freeze</span><span class="command-desc">Đóng băng toàn bộ server</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/fire')"><span class="command-name">/fire</span><span class="command-desc">Cấm thuật: Thiên Thạch Hỏa Vũ</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/ice')"><span class="command-name">/ice</span><span class="command-desc">Cấm thuật: Kỷ Băng Hà</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/thunder')"><span class="command-name">/thunder</span><span class="command-desc">Cấm thuật: Thiên Lôi Phán Quyết</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/all')"><span class="command-name">/all [thông báo]</span><span class="command-desc">Triệu hồi cả làng</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/event')"><span class="command-name">/event</span><span class="command-desc">Thả 10 hộp quà nhân phẩm</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/baucua')"><span class="command-name">/baucua</span><span class="command-desc">Mở sòng Bầu Cua 30s</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/addcoin')"><span class="command-name">/addcoin [ID] [số]</span><span class="command-desc">Tặng xu cho User</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/delcoin')"><span class="command-name">/delcoin [ID] [số]</span><span class="command-desc">Trừ xu của User</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/addwinner')"><span class="command-name">/addwinner [ID] [số]</span><span class="command-desc">Trao x thẻ WINNER</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/revoke')"><span class="command-name">/revoke [ID]</span><span class="command-desc">Tước thẻ WINNER</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/revoke_all')"><span class="command-name">/revoke_all [ID]</span><span class="command-desc">Tước đoạt TẤT CẢ của User</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/clear_event')"><span class="command-name">/clear_event</span><span class="command-desc">Dọn dẹp sự kiện ngay</span></div>
+                <div class="command-item dev-only" onclick="insertCommand('/supreme')"><span class="command-name">/supreme</span><span class="command-desc">Hiện thông báo Dev Supreme</span></div>
+            </div>
+            <div id="reply-indicator" class="reply-indicator" style="display: none;">
+                <span id="reply-text"></span><button class="cancel-reply-btn" onclick="cancelReply()">✖</button>
+            </div>
+            <div class="input-frame">
+                <button class="attach-btn" onclick="document.getElementById('img-upload').click()" title="Gửi ảnh">🖼️</button>
+                <input type="file" id="img-upload" accept="image/*" style="display: none;" onchange="attachImage(event)">
+                <button class="emoji-btn" onclick="toggleEmojiPicker()">😊</button>
+                <input type="text" id="msg-input" placeholder="Nhập tin nhắn, gõ @tag hoặc /lệnh..." onkeypress="handleEnter(event)" oninput="handleInputEvent(event)" autocomplete="off">
+                <button class="btn-send" onclick="sendText()">Gửi</button>
+            </div>
+        </div>
+    </main>
+    <aside class="right-sidebar" id="right-sidebar">
+        <h3 style="font-size:12px; color:#9CA3AF; margin:0 0 15px 0; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px; letter-spacing: 1px;" id="online-counter">THÀNH VIÊN (0)</h3>
+        <div id="right-member-list" style="flex:1; overflow-y:auto;"></div>
+    </aside>
+</div>
+<script>
+let typingTimeout; let unreadCounts = JSON.parse(localStorage.getItem('tchat_unread') || '{}');
+let currentViewedProfile = null; let isGlobalBanned = false; let globalAdmins = {}; let currentRoomConfig = {};
+let pendingListenerRef = null; let currentRulesVersion = 0; let userAcceptedVersion = 0;
+let messagesRef = null; let pinnedRef = null; let configRef = null; let membersRef = null;
+let typingRef = null; let seenRef = null; let devEnterRef = null; let effectRef = null;
+let currentRenderId = 0; let lastMessageTime = 0; let slowModeInterval = null; let leaderboardLimit = 50;
+let localUnreadCount = 0; let myCoins = 0; let myInventory = {};
+
+let wheelConfig = { cost: 50, rewards: [ { type: 'nothing', text: 'Chúc may mắn' }, { type: 'coin', val: 20, text: '+20 Xu' }, { type: 'coin', val: -10, text: 'Trừ 10 Xu' }, { type: 'aura', val: 'aura-eff-rare', text: 'Viền Tím' }, { type: 'coin', val: 100, text: '+100 Xu' }, { type: 'coin', val: 5, text: '+5 Xu' } ] };
+let shopItems = {
+    'bg-vip1': { type: 'bg', name: 'Nền Bóng Đêm (Basic)', price: 100, class: 'profile-bg-vip1', cssClass: 'c-vip1' },
+    'bg-vip2': { type: 'bg', name: 'Nền Rừng Trúc (Basic)', price: 200, class: 'profile-bg-vip2', cssClass: 'c-vip2' },
+    'name-vip1': { type: 'name', name: 'Tên Vàng Cát (Tĩnh)', price: 150, class: 'name-eff-vip1' },
+    'name-vip2': { type: 'name', name: 'Tên Ngọc Bích (Tĩnh)', price: 250, class: 'name-eff-vip2' }
+};
+
+const bgConfig = { supreme: ['profile-bg-gojo-eyes', 'profile-bg-gojo-smile', 'profile-bg-haku-dragon', 'profile-bg-hellfire', 'profile-bg-matrix', 'profile-bg-galaxy', 'profile-bg-cyberpunk', 'profile-bg-golden', 'profile-bg-blizzard', 'profile-bg-thunder', 'profile-bg-abyss'], admin: ['profile-bg-admin1', 'profile-bg-admin2', 'profile-bg-admin3'], member: ['profile-bg-member1', 'profile-bg-member2'] };
+const bgColors = { 'profile-bg-hellfire': 'c-hellfire', 'profile-bg-matrix': 'c-matrix', 'profile-bg-galaxy': 'c-galaxy', 'profile-bg-cyberpunk': 'c-cyberpunk', 'profile-bg-golden': 'c-golden', 'profile-bg-blizzard': 'c-blizzard', 'profile-bg-thunder': 'c-thunder', 'profile-bg-abyss': 'c-abyss', 'profile-bg-admin1': 'c-admin1', 'profile-bg-admin2': 'c-admin2', 'profile-bg-admin3': 'c-admin3', 'profile-bg-member1': 'c-member1', 'profile-bg-member2': 'c-member2' };
+const nameEffsList = ['none', 'name-eff-fire', 'name-eff-water', 'name-eff-lightning', 'name-eff-toxic', 'name-eff-nitro'];
+const auraEffsList = ['none', 'aura-eff-fire', 'aura-eff-water', 'aura-eff-lightning', 'aura-eff-toxic', 'aura-eff-nitro'];
+const baucuaIcons = { 'nai': '🦌', 'bau': '🍈', 'ga': '🐓', 'ca': '🐟', 'cua': '🦀', 'tom': '🦐' };
+
+const firebaseConfig = { apiKey: "AIzaSyBWB0D9DbZmo1qrn_gBYgIpzjRLGHkam6A", authDomain: "tchat-project.firebaseapp.com", databaseURL: "https://tchat-project-default-rtdb.asia-southeast1.firebasedatabase.app/", projectId: "tchat-project", storageBucket: "tchat-project.firebasestorage.app", messagingSenderId: "197217197738", appId: "1:197217197738:web:d6c8e6ed26730b53e1fad3" };
+firebase.initializeApp(firebaseConfig); const auth = firebase.auth(); const db = firebase.database();
+let currentUserEmail = ""; let currentUserName = ""; let currentChannel = null; let currentReplyData = null; let currentPinnedKey = null;
+let roomRoles = {}; let usersStatus = {}; let usersProfile = {}; let usedTags = {}; let myRooms = {}; let profileListenerRef = null; window.currentEventTs = 0;
+const avatarColors = ["#EF4444", "#F59E0B", "#10B981", "#3B82F6", "#8B5CF6", "#EC4899", "#14B8A6", "#F43F5E"];
+
+function scrollToBottom() { const ml = document.getElementById('message-list'); ml.scrollTop = ml.scrollHeight; localUnreadCount = 0; document.getElementById('new-msg-toast').style.display = 'none'; }
+function showToast(msg, type="info") { const container = document.getElementById('toast-container'); const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.innerHTML = `<span>${type === 'error' ? '❌' : (type === 'success' ? '✅' : '🔔')}</span> <span>${msg}</span>`; container.appendChild(toast); setTimeout(() => toast.remove(), 4000); }
+function showConfirmModal(msg, callback) { document.getElementById('confirm-msg').innerText = msg; document.getElementById('confirm-modal').style.display = 'flex'; document.getElementById('confirm-yes-btn').onclick = () => { closeConfirmModal(); callback(); }; }
+function closeConfirmModal() { document.getElementById('confirm-modal').style.display = 'none'; }
+let promptCallback = null;
+function openCustomPrompt(title, defaultValue, placeholder, callback) {
+    document.getElementById('prompt-title').innerText = title;
+    const input = document.getElementById('prompt-input');
+    input.value = defaultValue || '';
+    input.placeholder = placeholder || 'Nhập số...';
+    document.getElementById('custom-prompt-modal').style.display = 'flex';
+    input.focus();
+    promptCallback = callback;
+}
+function closeCustomPrompt() {
+    document.getElementById('custom-prompt-modal').style.display = 'none';
+    promptCallback = null;
+}
+function confirmCustomPrompt() {
+    const val = document.getElementById('prompt-input').value;
+    if (promptCallback) promptCallback(val); 
+    closeCustomPrompt(); 
+}
+
+function openShop() {
+    if(window.innerWidth <= 768) toggleSidebar('left');
+    document.getElementById('shop-modal').style.display = 'flex';
+    document.getElementById('shop-my-coin').innerText = myCoins + " Xu";
+    renderShopItems();
+}
+function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
+
+function renderShopItems() {
+    const container = document.getElementById('shop-items-container'); container.innerHTML = '';
+    Object.keys(shopItems).forEach(id => {
+        let item = shopItems[id]; let isOwned = myInventory[id]; let btnHtml = '';
+        if(isOwned) { btnHtml = `<button class="btn-success" style="height:30px; font-size:11px;" disabled>Đã Sỡ Hữu</button>`; } 
+        else { btnHtml = `<button class="btn-warning" style="height:30px; font-size:11px;" onclick="buyItem('${id}')">Mua ${item.price} Xu</button>`; }
+        let devEdit = currentUserName === 'tien' ? `<button class="btn-link" style="font-size:10px; margin:0; padding:0; text-decoration:underline;" onclick="editShopPrice('${id}')">Sửa Giá</button>` : '';
+        let previewHtml = '';
+        if(item.type === 'bg') previewHtml = `<div class="shop-item-preview ${item.cssClass}">B</div>`;
+        else previewHtml = `<div class="shop-item-preview" style="background:#111827; border:1px solid rgba(255,255,255,0.1);"><span class="${item.class}" style="font-size:30px;">T</span></div>`;
+        container.innerHTML += `<div class="shop-item">${previewHtml}<div class="shop-item-name">${item.name}</div><div class="shop-item-price">🪙 ${item.price} Xu</div><div style="width:100%;">${btnHtml}${devEdit}</div></div>`;
+    });
+}
+
+function editShopPrice(id) { 
+    openCustomPrompt("SỬA GIÁ VẬT PHẨM", shopItems[id].price, "Nhập giá mới...", (newP) => {
+        if(newP && !isNaN(newP) && parseInt(newP) >= 0) { 
+            db.ref(`system/shop/${id}/price`).set(parseInt(newP)); 
+            showToast("Đã cập nhật giá mới!", "success");
+        } 
+    });
+}
+
+function buyItem(id) {
+    let item = shopItems[id]; if(myCoins < item.price) return showToast("Nghèo thì đừng đú, không đủ xu rồi!", "error");
+    db.ref(`users_profile/${currentUserName}/coins`).transaction(curr => { if((curr||0) < item.price) return; return curr - item.price; }, (err, committed, snap) => {
+        if(committed && snap.val() !== null) { db.ref(`users_profile/${currentUserName}/inventory/${id}`).set(true); showToast(`Mua thành công [${item.name}]!`, "success"); openShop(); } 
+        else { showToast("Giao dịch thất bại!", "error"); }
+    });
+}
+
+function checkRulesAcceptance() { if (userAcceptedVersion < currentRulesVersion) { document.getElementById('rules-modal').style.display = 'flex'; document.getElementById('btn-close-rules').style.display = 'none'; document.getElementById('rules-accept-wrap').style.display = 'flex'; document.getElementById('rules-alert-badge').style.display = 'inline-block'; } else { document.getElementById('rules-alert-badge').style.display = 'none'; if(document.getElementById('rules-modal').style.display === 'flex' && document.getElementById('rules-accept-wrap').style.display === 'flex') { document.getElementById('rules-modal').style.display = 'none'; } } }
+function openRulesModal() { if(window.innerWidth <= 768) toggleSidebar('left'); document.getElementById('rules-modal').style.display = 'flex'; if(currentUserName === 'tien') { document.getElementById('rules-content').removeAttribute('readonly'); document.getElementById('btn-save-rules').style.display = 'block'; } else { document.getElementById('rules-content').setAttribute('readonly', 'true'); document.getElementById('btn-save-rules').style.display = 'none'; } if(userAcceptedVersion >= currentRulesVersion) { document.getElementById('btn-close-rules').style.display = 'block'; document.getElementById('rules-accept-wrap').style.display = 'none'; } }
+function closeRulesModal() { document.getElementById('rules-modal').style.display = 'none'; }
+function acceptRules() { if(!document.getElementById('cb-accept-rules').checked) return showToast("Vui lòng tích xác nhận đã đọc!", "error"); db.ref(`users_profile/${currentUserName}/accepted_rules_version`).set(currentRulesVersion).then(() => { document.getElementById('rules-modal').style.display = 'none'; showToast("Cảm ơn bạn đã đồng ý nội quy!", "success"); }); }
+function saveRules() { if(currentUserName !== 'tien') return; const content = document.getElementById('rules-content').value; db.ref('system/rules').set(content); db.ref('system/rules_version').set(firebase.database.ServerValue.increment(1)).then(() => { showToast("Đã lưu Nội quy và thông báo cho mọi người!", "success"); closeRulesModal(); }).catch(() => showToast("Lỗi khi lưu Nội quy!", "error")); }
+function leaveCurrentRoom() { if(currentChannel === 'GLOBAL') return showToast("Không thể rời Sảnh Chính!", "error"); if(currentChannel.indexOf('dm_') !== -1) { let oldChannel = currentChannel; switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); db.ref(`users/${currentUserName}/rooms/${oldChannel}`).remove(); return; } let myRole = roomRoles[currentUserName]; if(myRole === 'owner') { openTransferModal(); } else { showConfirmModal("Bạn có chắc chắn muốn rời phòng này?", () => { let oldChannel = currentChannel; switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); db.ref(`rooms/${oldChannel}/members/${currentUserName}`).remove(); db.ref(`users/${currentUserName}/rooms/${oldChannel}`).remove(); showToast("Đã rời phòng thành công!", "success"); }); } }
+function openTransferModal() { let select = document.getElementById('transfer-user-select'); select.innerHTML = '<option value="">-- Chọn thành viên để nhượng quyền --</option>'; let hasOthers = false; Object.keys(roomRoles).forEach(u => { if(u !== currentUserName) { hasOthers = true; select.innerHTML += `<option value="${u}">${getDisplayName(u)}</option>`; } }); if(!hasOthers) return showToast("Phòng chỉ có mình bạn, hãy dùng nút XÓA PHÒNG!", "error"); document.getElementById('transfer-modal').style.display = 'flex'; }
+function closeTransferModal() { document.getElementById('transfer-modal').style.display = 'none'; }
+function confirmTransferAndLeave() { let target = document.getElementById('transfer-user-select').value; if(!target) return showToast("Vui lòng chọn người nhượng quyền!", "error"); let oldChannel = currentChannel; switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); db.ref(`rooms/${oldChannel}/members/${target}`).set('owner'); db.ref(`rooms/${oldChannel}/members/${currentUserName}`).remove(); db.ref(`users/${currentUserName}/rooms/${oldChannel}`).remove(); closeTransferModal(); showToast("Đã nhượng quyền và rời phòng!", "success"); }
+function toggleSidebar(side) { if(side === 'left') { document.getElementById('mobile-sidebar').classList.toggle('active'); document.getElementById('sidebar-overlay').classList.toggle('active'); } else if (side === 'right') { document.getElementById('right-sidebar').classList.toggle('active'); document.getElementById('right-sidebar-overlay').classList.toggle('active'); } }
+function showRegister() { document.getElementById('login-frame').style.display = 'none'; document.getElementById('register-frame').style.display = 'flex'; }
+function showLogin() { document.getElementById('register-frame').style.display = 'none'; document.getElementById('login-frame').style.display = 'flex'; }
+
+function getRoleBadge(name) {
+    let n = name.toLowerCase(); let badgeHtml = "";
+    if(n === 'hệ thống') badgeHtml = `<span class="admin-badge b-sys">BOT</span>`;
+    else if(n === 'tien') badgeHtml = `<span class="admin-badge b-owner" style="background: linear-gradient(135deg, #F59E0B, #DC2626); color: #FFF !important; -webkit-text-fill-color: #FFF !important;">SUPREME</span>`;
+    else { let role = roomRoles[n]; if(role === 'owner') badgeHtml = `<span class="admin-badge b-owner" style="color: #FFF !important; -webkit-text-fill-color: #FFF !important;">OWNER</span>`; else if(role === 'admin') badgeHtml = `<span class="admin-badge b-admin" style="color: #FFF !important; -webkit-text-fill-color: #FFF !important;">ADMIN</span>`; else if((globalAdmins[n] === 'admin' || globalAdmins[n] === 'owner') && n !== 'tien') badgeHtml = `<span class="admin-badge b-admin" style="color: #FFF !important; -webkit-text-fill-color: #FFF !important;">ADMIN</span>`; }
+    let prof = usersProfile[n]; if(prof && prof.event_wins) { let winText = prof.event_wins > 99 ? '99+' : prof.event_wins; badgeHtml += `<span class="winner-badge">[🏆 WINNER x${winText}]</span>`; } else if(prof && prof.event_winner) { badgeHtml += `<span class="winner-badge">[🏆 WINNER]</span>`; }
+    return badgeHtml;
+}
+function getAvatarColor(name) { if(name === 'HỆ THỐNG') return "#F59E0B"; let sum = 0; for(let i=0; i<name.length; i++) sum += name.charCodeAt(i); return avatarColors[sum % avatarColors.length]; }
+function getCustomAvatarStyle(name) { let n = name.toLowerCase(); let prof = usersProfile[n]; if(prof && prof.avatar) { return `background-image: url(data:image/jpeg;base64,${prof.avatar}); background-color: transparent; color: transparent;`; } return `background-color: ${getAvatarColor(name)};`; }
+function getDisplayName(name) { let n = name.toLowerCase(); if (n === 'hệ thống') return 'HỆ THỐNG'; let prof = usersProfile[n]; return (prof && prof.displayName) ? prof.displayName : name; }
+function getTagId(name) { let n = name.toLowerCase(); if (n === 'hệ thống') return 'bot'; let prof = usersProfile[n]; return (prof && prof.tagId) ? prof.tagId : n; }
+function getVerifiedIcon(name) { let n = name.toLowerCase(); if (n === 'tien' || globalAdmins[n] === 'admin' || globalAdmins[n] === 'owner') { return `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M22.5 12.5c0-.68-.15-1.34-.43-1.95l1.69-1.68c.28-.29.4-.7.31-1.1s-.41-.74-.8-.82l-2.31-.46c-.34-.56-.75-1.07-1.22-1.51l.46-2.31c.08-.39-.06-.79-.35-1.05s-.69-.32-1.08-.18l-2.22 1.05c-.58-.29-1.21-.48-1.87-.56L14.28 1.1c-.06-.39-.37-.69-.76-.74s-.78.13-1.01.46l-1.31 1.96c-.63.02-1.26.13-1.86.32l-1.96-1.31c-.33-.23-.74-.26-1.12-.08s-.6.5-.66.89l-.2 2.37c-.6.38-1.15.83-1.64 1.34l-2.37-.2c-.39-.03-.77.12-1.01-.43s-.27.71-.11 1.08l1.05 2.22c-.29.58-.48 1.21-.56 1.87L1.1 9.72c-.39.06-.69.37-.74.76s.13.78.46 1.01l1.96 1.31c-.02.63-.13 1.26-.32 1.86l-1.31 1.96c-.23.33-.26.74.08-1.12s.5.6.89.66l2.37.2c.38.6.83 1.15 1.34 1.64l.2 2.37c.03.39.22.74.56.96.22.14.48.22.75.22.13 0 .27-.02.4-.06l2.22-1.05c.58.29-1.21-.48-1.87-.56l.4 2.27c.06.39.37.69.76.74.05.01.1 0 .15 0 .34 0 .65-.21.78-.53l1.31-1.96c.63-.02 1.26-.13 1.86-.32l1.96 1.31c.33.23.74.26 1.12.08s.6-.5.66-.89l.2-2.37c.6-.38 1.15-.83 1.64-1.34l2.37.2c.39.03.77-.12 1.01-.43s.27-.71.11-1.08l-1.05-2.22c.29-.58.48-1.21.56-1.87l2.27-.4c.39-.06.69-.37.74-.76s-.13-.78-.46-1.01l-1.96-1.31c.02-.63.13-1.26.32-1.86l1.31-1.96c.23-.33.26-.74.08-1.12s-.5-.6-.89-.66l-2.37-.2c-.38-.6-.83-1.15-1.34-1.64l-.2-2.37c-.03-.39-.22-.74-.56-.96-.22-.14-.48-.22-.75-.22-.13 0-.27.02-.4.06l-2.22 1.05c-.58-.29-1.21-.48-1.87-.56l-.4-2.27zM9.75 16.51l-4.24-4.24 1.41-1.41 2.83 2.83 7.07-7.07 1.41 1.41-8.48 8.48z" fill="#00F0FF"/></svg>`; } return ""; }
+
+function updateAllAvatars() {
+    document.querySelectorAll('.avatar-node').forEach(el => { let n = el.getAttribute('data-name'); if(n) { let prof = usersProfile[n.toLowerCase()] || {}; el.style = getCustomAvatarStyle(n); if(!prof.avatar) { let disp = getDisplayName(n); el.innerText = disp[0].toUpperCase(); } else { el.innerText = ''; } let auraEff = prof.aura_effect && prof.aura_effect !== 'none' ? prof.aura_effect : ''; el.className = `avatar clickable-avatar avatar-node ${auraEff}`; } });
+    document.querySelectorAll('.msg-name').forEach(el => { let n = el.getAttribute('data-name'); if(n) { let prof = usersProfile[n.toLowerCase()] || {}; let nameEff = prof.name_effect && prof.name_effect !== 'none' ? prof.name_effect : ''; el.className = `msg-name ${nameEff}`; } });
+}
+
+function getBgClass(rank, savedBg) {
+    let available = [...bgConfig.member];
+    if (rank === 'supreme') available = [...bgConfig.supreme, ...bgConfig.admin, ...bgConfig.member];
+    else if (rank === 'admin') available = [...bgConfig.admin, ...bgConfig.member];
+    Object.keys(shopItems).forEach(k => { if(shopItems[k].type === 'bg' && myInventory[k]) available.push(shopItems[k].class); });
+    if (savedBg && available.includes(savedBg)) return savedBg;
+    if (rank === 'supreme') return 'profile-bg-hellfire';
+    if (rank === 'admin') return 'profile-bg-admin1';
+    return 'profile-bg-member1';
+}
+
+function renderBgPicker(rank, currentBg) {
+    let list = document.getElementById('bg-picker-list'); list.innerHTML = ''; 
+    let available = [...bgConfig.member];
+    if (rank === 'supreme') available = [...bgConfig.supreme, ...bgConfig.admin, ...bgConfig.member]; 
+    else if (rank === 'admin') available = [...bgConfig.admin, ...bgConfig.member];
+    Object.keys(shopItems).forEach(k => { if(shopItems[k].type === 'bg' && myInventory[k]) available.push(shopItems[k].class); });
+    
+    available.forEach(bg => { 
+        let act = bg === currentBg ? 'active' : ''; 
+        let bgStyle = '';
+        if(bg === 'profile-bg-gojo-eyes') bgStyle = 'background-image: url("./gojo.gif"); background-size: cover; background-position: center; border-color: #00F0FF;';
+        else if(bg === 'profile-bg-gojo-smile') bgStyle = 'background-image: url("./gojo2.gif"); background-size: cover; background-position: center; border-color: #A855F7;';
+        else if(bg === 'profile-bg-haku-dragon') bgStyle = 'background-image: url("./dragon.gif"); background-size: cover; background-position: center; border-color: #FCD34D;';
+        else if(bg === 'profile-bg-hellfire') bgStyle = 'background: linear-gradient(0deg, #111827, #991b1b, #f59e0b);';
+        else if(bg === 'profile-bg-matrix') bgStyle = 'background-color: #064e3b;';
+        else if(bg === 'profile-bg-galaxy') bgStyle = 'background: #312e81;';
+        else if(bg === 'profile-bg-cyberpunk') bgStyle = 'background: #db2777;';
+        else if(bg === 'profile-bg-golden') bgStyle = 'background: linear-gradient(135deg, #78350f, #fcd34d);';
+        else if(bg === 'profile-bg-blizzard') bgStyle = 'background: #0369a1;';
+        else if(bg === 'profile-bg-thunder') bgStyle = 'background: #4c1d95;';
+        else if(bg === 'profile-bg-abyss') bgStyle = 'background: #000;';
+        else if(bg === 'profile-bg-admin1') bgStyle = 'background: linear-gradient(135deg, #4c1d95, #2563eb);';
+        else if(bg === 'profile-bg-admin2') bgStyle = 'background: linear-gradient(135deg, #0f766e, #047857);';
+        else if(bg === 'profile-bg-admin3') bgStyle = 'background: linear-gradient(135deg, #1e3a8a, #3b82f6);';
+        else if(bg === 'profile-bg-member1') bgStyle = 'background: #1f2937;';
+        else if(bg === 'profile-bg-member2') bgStyle = 'background: #374151;';
+        else if(bg === 'profile-bg-vip1') bgStyle = 'background: linear-gradient(135deg, #1F2937, #111827); border-color: #4B5563;';
+        else if(bg === 'profile-bg-vip2') bgStyle = 'background: linear-gradient(135deg, #064E3B, #022C22); border-color: #059669;';
+
+        list.innerHTML += `<div class="bg-circle ${act}" style="${bgStyle}" onclick="selectProfileBg('${bg}')" title="${bg}"></div>`; 
+    });
+}
+
+function renderEffectPickers(currentNameEff, currentAuraEff) {
+    let nameList = document.getElementById('name-eff-list'); let auraList = document.getElementById('aura-eff-list'); 
+    nameList.innerHTML = ''; auraList.innerHTML = '';
+    let availNames = ['none']; let availAuras = ['none'];
+    if (currentUserName === 'tien') {
+        availNames = ['none', 'name-eff-fire', 'name-eff-water', 'name-eff-lightning', 'name-eff-toxic', 'name-eff-nitro'];
+        availAuras = ['none', 'aura-eff-rare', 'aura-eff-fire', 'aura-eff-water', 'aura-eff-lightning', 'aura-eff-toxic', 'aura-eff-nitro'];
+    }
+    Object.keys(shopItems).forEach(k => { if(shopItems[k].type === 'name' && myInventory[k]) availNames.push(shopItems[k].class); });
+    if (myInventory['aura-eff-rare']) availAuras.push('aura-eff-rare');
+    
+    availNames.forEach(eff => { 
+        let act = eff === currentNameEff ? 'active' : ''; 
+        let lbl = eff === 'none' ? 'Tắt' : (eff.includes('fire') ? 'Lửa' : (eff.includes('water') ? 'Nước' : (eff.includes('light') ? 'Sét' : (eff.includes('toxic') ? 'Độc' : (eff.includes('vip1') ? 'VIP Vàng' : (eff.includes('vip2') ? 'VIP Ngọc' : 'Nitro')))))); 
+        nameList.innerHTML += `<button class="action-btn ${act}" style="${act ? 'border-color:#00F0FF; color:#00F0FF;' : ''}" onclick="selectNameEff('${eff}')">${lbl}</button>`; 
+    });
+    
+    if(currentUserName === 'tien') { 
+        document.getElementById('aura-title').style.display = 'block'; 
+        auraList.style.gap = '15px';
+        availAuras.forEach(eff => { 
+            let act = eff === currentAuraEff ? 'active' : ''; 
+            let rStyle = '';
+            if(eff === 'none') rStyle = 'border: 2px dashed #9CA3AF; color: #9CA3AF;';
+            else if(eff === 'aura-eff-rare') rStyle = 'border-color: #A855F7; box-shadow: 0 0 10px #A855F7;';
+            else if(eff === 'aura-eff-fire') rStyle = 'border-color: #ff4500; box-shadow: 0 0 10px #ff4500;';
+            else if(eff === 'aura-eff-water') rStyle = 'border-color: #0284c7; box-shadow: 0 0 10px #0284c7;';
+            else if(eff === 'aura-eff-lightning') rStyle = 'border-color: #00ffff; box-shadow: 0 0 10px #00ffff;';
+            else if(eff === 'aura-eff-toxic') rStyle = 'border-color: #10b981; box-shadow: 0 0 10px #10b981;';
+            else if(eff === 'aura-eff-nitro') rStyle = 'border-color: #ff0055; box-shadow: 0 0 10px #ff0055;';
+            auraList.innerHTML += `<div class="profile-ring ${act}" style="${rStyle}" onclick="selectAuraEff('${eff}')">${eff==='none'?'Tắt':''}</div>`; 
+        }); 
+    } else { document.getElementById('aura-title').style.display = 'none'; }
+}
+
+function selectProfileBg(bgId) { 
+    let rank = currentUserName === 'tien' ? 'supreme' : ((roomRoles[currentUserName] === 'admin' || roomRoles[currentUserName] === 'owner' || globalAdmins[currentUserName]) ? 'admin' : 'member');
+    let available = [...bgConfig.member];
+    if (rank === 'supreme') available = [...bgConfig.supreme, ...bgConfig.admin, ...bgConfig.member];
+    else if (rank === 'admin') available = [...bgConfig.admin, ...bgConfig.member];
+    Object.keys(shopItems).forEach(k => { if(shopItems[k].type === 'bg' && myInventory[k]) available.push(shopItems[k].class); });
+    
+    if(available.includes(bgId)) db.ref(`users_profile/${currentUserName}/bg`).set(bgId); 
+}
+function selectNameEff(eff) { 
+    let availNames = ['none'];
+    if (currentUserName === 'tien') availNames = ['none', 'name-eff-fire', 'name-eff-water', 'name-eff-lightning', 'name-eff-toxic', 'name-eff-nitro'];
+    Object.keys(shopItems).forEach(k => { if(shopItems[k].type === 'name' && myInventory[k]) availNames.push(shopItems[k].class); });
+    
+    if(availNames.includes(eff)) db.ref(`users_profile/${currentUserName}/name_effect`).set(eff); 
+}
+function selectAuraEff(eff) { 
+    if(currentUserName === 'tien') db.ref(`users_profile/${currentUserName}/aura_effect`).set(eff); 
+}
+
+function openProfileModal(name) {
+    if(name === 'HỆ THỐNG') return; let n = name.toLowerCase(); currentViewedProfile = n;
+    let myRoleInRoom = roomRoles[n] || 'member'; let isSupreme = n === 'tien'; let isAdmin = myRoleInRoom === 'owner' || myRoleInRoom === 'admin' || globalAdmins[n] === 'admin' || globalAdmins[n] === 'owner'; let rank = isSupreme ? 'supreme' : (isAdmin ? 'admin' : 'member');
+    let card = document.getElementById('profile-card'); let avt = document.getElementById('profile-avatar'); let pName = document.getElementById('profile-display-name'); let pTag = document.getElementById('profile-tag-id'); let pRole = document.getElementById('profile-role-badge'); let pStat = document.getElementById('profile-status'); let pDate = document.getElementById('profile-date'); let pBioText = document.getElementById('profile-bio-text'); let bioInput = document.getElementById('bio-edit-input'); let btnEditBio = document.getElementById('btn-edit-bio'); let btnSaveBio = document.getElementById('btn-save-bio'); let btnEditAvt = document.getElementById('btn-edit-avatar'); let bgPicker = document.getElementById('bg-picker-container'); let effPicker = document.getElementById('effect-pickers-container'); let actionsView = document.getElementById('profile-actions-view'); let btnEditId = document.getElementById('btn-toggle-edit-id'); let nameView = document.getElementById('profile-name-view'); let idForm = document.getElementById('identity-edit-form');
+    card.className = 'profile-card ' + rank; pRole.innerHTML = getRoleBadge(name) || `<span class="admin-badge" style="background:#374151;">MEMBER</span>`;
+    let statData = usersStatus[name] || {}; pStat.innerText = statData.text ? `"${statData.text}"` : 'Chưa có trạng thái...';
+
+    if(profileListenerRef) db.ref(`users_profile/${n}`).off('value', profileListenerRef);
+    profileListenerRef = db.ref(`users_profile/${n}`).on('value', snap => {
+        if(currentViewedProfile !== n) return; let prof = snap.val() || {}; let dName = prof.displayName || name; let tId = prof.tagId || name;
+        pName.innerHTML = dName + getVerifiedIcon(n); pTag.innerText = `@${tId}`;
+        let nEff = prof.name_effect || 'none'; let aEff = prof.aura_effect || 'none';
+        pName.className = `profile-display-name ${nEff !== 'none' ? nEff : ''}`; if(isSupreme && nEff === 'none') pName.className = 'profile-display-name name-supreme'; 
+        avt.className = `profile-avatar ${aEff !== 'none' ? aEff : ''}`;
+        if(name === currentUserName) { document.getElementById('new-display-name').value = dName; document.getElementById('new-tag-id').value = tId; }
+        if(prof.join_date) { let d = new Date(prof.join_date); pDate.innerText = `Tham gia T Chat: ${d.toLocaleDateString('vi-VN')}`; } else { pDate.innerText = `Tham gia T Chat: Gần đây`; }
+        pBioText.innerText = prof.bio || "Chưa có tiểu sử..."; if(bioInput.style.display === 'none') bioInput.value = prof.bio || "";
+        avt.style = getCustomAvatarStyle(name); if(prof.avatar) avt.innerText = ''; else avt.innerText = dName[0].toUpperCase();
+        let currentBg = getBgClass(rank, prof.bg); card.className = 'profile-card ' + rank + ' ' + currentBg; 
+        let followers = prof.followers || {}; let likes = prof.likes || {};
+        document.getElementById('prof-followers-count').innerText = Object.keys(followers).length; document.getElementById('prof-likes-count').innerText = Object.keys(likes).length;
+
+        if(name === currentUserName) {
+            btnEditAvt.style.display = 'inline-block'; btnEditBio.style.display = 'block'; bgPicker.style.display = 'block'; btnEditId.style.display = 'block'; actionsView.style.display = 'none'; effPicker.style.display = 'block';
+            renderBgPicker(rank, currentBg); renderEffectPickers(nEff, aEff);
+        } else {
+            btnEditAvt.style.display = 'none'; btnEditBio.style.display = 'none'; bgPicker.style.display = 'none'; effPicker.style.display = 'none'; btnEditId.style.display = 'none'; actionsView.style.display = 'flex';
+            let btnFollow = document.getElementById('btn-follow'); let btnLike = document.getElementById('btn-like');
+            if(followers[currentUserName]) { btnFollow.innerText = 'Đang theo dõi ✓'; btnFollow.className = 'btn-follow active'; } else { btnFollow.innerText = 'Theo dõi'; btnFollow.className = 'btn-follow'; }
+            if(likes[currentUserName]) { btnLike.innerText = 'Đã thả tim ❤️'; btnLike.className = 'btn-like active'; } else { btnLike.innerText = '❤️ Thả tim'; btnLike.className = 'btn-like'; }
+        }
+    });
+    pBioText.style.display = 'block'; bioInput.style.display = 'none'; btnSaveBio.style.display = 'none'; nameView.style.display = 'flex'; idForm.style.display = 'none'; document.getElementById('cooldown-warning').innerText = ""; document.getElementById('profile-modal').style.display = 'flex';
+}
+function closeProfileModal() { document.getElementById('profile-modal').style.display = 'none'; if(profileListenerRef && currentViewedProfile) { db.ref(`users_profile/${currentViewedProfile}`).off('value', profileListenerRef); } currentViewedProfile = null; }
+function toggleEditIdentity() { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); let nameView = document.getElementById('profile-name-view'); let idForm = document.getElementById('identity-edit-form'); let warn = document.getElementById('cooldown-warning'); if(idForm.style.display === 'none') { nameView.style.display = 'none'; idForm.style.display = 'flex'; let myRoleInRoom = roomRoles[currentUserName] || 'member'; let isSupreme = currentUserName === 'tien'; let isAdmin = myRoleInRoom === 'owner' || myRoleInRoom === 'admin' || globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; if (isSupreme) { warn.innerText = "SUPREME: Không có giới hạn đổi."; warn.style.color = "#10B981"; } else if (isAdmin) { warn.innerText = "ADMIN: Tên không giới hạn. ID 1 ngày đổi 1 lần."; } else { warn.innerText = "MEMBER: Tên 2 ngày/lần. ID 7 tuần/lần."; } } else { nameView.style.display = 'flex'; idForm.style.display = 'none'; } }
+function saveIdentity() {
+    let newName = document.getElementById('new-display-name').value.trim(); let newTagRaw = document.getElementById('new-tag-id').value.trim().toLowerCase(); let newTag = newTagRaw.replace(/[^a-z0-9_]/g, '');
+    if(newTag !== newTagRaw) { showToast("ID chỉ được dùng chữ cái thường, số và dấu gạch dưới!", "error"); return; } if(!newName || !newTag) { showToast("Tên và ID không được để trống!", "error"); return; }
+    let prof = usersProfile[currentUserName] || {}; let oldName = prof.displayName || currentUserName; let oldTag = prof.tagId || currentUserName;
+    if(newName === oldName && newTag === oldTag) { toggleEditIdentity(); return; }
+    let myRoleInRoom = roomRoles[currentUserName] || 'member'; let isSupreme = currentUserName === 'tien'; let isAdmin = myRoleInRoom === 'owner' || myRoleInRoom === 'admin' || globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; let now = Date.now();
+    if (!isSupreme) {
+        if (newName !== oldName) { let lastN = prof.last_name_change || 0; let limitN = isAdmin ? 0 : 2 * 24 * 60 * 60 * 1000; if (limitN > 0 && (now - lastN < limitN)) { let leftMs = limitN - (now - lastN); let hrs = Math.ceil(leftMs / 3600000); return showToast(`Bạn phải chờ ${hrs} giờ nữa để đổi Tên!`, "error"); } }
+        if (newTag !== oldTag) { let lastT = prof.last_tag_change || 0; let limitT = isAdmin ? 1 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000; if (now - lastT < limitT) { let leftMs = limitT - (now - lastT); if (leftMs < 86400000) { let hrs = Math.ceil(leftMs / 3600000); return showToast(`Bạn phải chờ ${hrs} giờ nữa để đổi ID!`, "error"); } else { let days = Math.ceil(leftMs / 86400000); return showToast(`Bạn phải chờ ${days} ngày nữa để đổi ID!`, "error"); } } }
+    }
+    if (newTag !== oldTag) { if (usedTags[newTag] && usedTags[newTag] !== currentUserName) { return showToast("ID này đã có người xài, vui lòng chọn ID khác!", "error"); } }
+    let updates = {}; if (newName !== oldName) { updates[`users_profile/${currentUserName}/displayName`] = newName; updates[`users_profile/${currentUserName}/last_name_change`] = now; }
+    if (newTag !== oldTag) { updates[`users_profile/${currentUserName}/tagId`] = newTag; updates[`users_profile/${currentUserName}/last_tag_change`] = now; updates[`system/used_tags/${newTag}`] = currentUserName; if(oldTag !== currentUserName) updates[`system/used_tags/${oldTag}`] = null; }
+    db.ref().update(updates).then(() => { showToast("Đổi danh tính thành công!", "success"); toggleEditIdentity(); }).catch(() => showToast("Lỗi hệ thống khi đổi danh tính!", "error"));
+}
+function toggleEditBio() { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); let pBioText = document.getElementById('profile-bio-text'); let bioInput = document.getElementById('bio-edit-input'); let btnSaveBio = document.getElementById('btn-save-bio'); if(bioInput.style.display === 'none') { pBioText.style.display = 'none'; bioInput.style.display = 'block'; btnSaveBio.style.display = 'block'; bioInput.focus(); } else { pBioText.style.display = 'block'; bioInput.style.display = 'none'; btnSaveBio.style.display = 'none'; } }
+function saveBio() { let bio = document.getElementById('bio-edit-input').value.trim(); db.ref(`users_profile/${currentUserName}/bio`).set(bio).then(() => { showToast("Cập nhật Tiểu sử thành công!", "success"); toggleEditBio(); }); }
+function toggleFollow() { if(!currentViewedProfile) return; db.ref(`users_profile/${currentViewedProfile}/followers/${currentUserName}`).once('value', snap => { if(snap.val()) db.ref(`users_profile/${currentViewedProfile}/followers/${currentUserName}`).remove(); else db.ref(`users_profile/${currentViewedProfile}/followers/${currentUserName}`).set(true); }); }
+function toggleProfileLike() { if(!currentViewedProfile) return; db.ref(`users_profile/${currentViewedProfile}/likes/${currentUserName}`).once('value', snap => { if(snap.val()) db.ref(`users_profile/${currentViewedProfile}/likes/${currentUserName}`).remove(); else db.ref(`users_profile/${currentViewedProfile}/likes/${currentUserName}`).set(true); }); }
+function uploadAvatar(e) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); let f = e.target.files[0]; if(!f) return; let reader = new FileReader(); reader.onload = function(event) { let img = new Image(); img.onload = function() { let canvas = document.createElement('canvas'); let ctx = canvas.getContext('2d'); let size = Math.min(img.width, img.height); canvas.width = 150; canvas.height = 150; let sx = (img.width - size) / 2; let sy = (img.height - size) / 2; ctx.drawImage(img, sx, sy, size, size, 0, 0, 150, 150); let b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1]; db.ref(`users_profile/${currentUserName}/avatar`).set(b64).then(() => { showToast("Cập nhật Avatar thành công!", "success"); }); } ; img.src = event.target.result; } ; reader.readAsDataURL(f); }
+
+function openLeaderboard() {
+    if(window.innerWidth <= 768) toggleSidebar('left'); document.getElementById('leaderboard-modal').style.display = 'flex'; if(currentUserName === 'tien') document.getElementById('btn-lb-setting').style.display = 'block';
+    let list = document.getElementById('leaderboard-list'); list.innerHTML = '<div style="text-align:center; color:#9CA3AF; font-size:12px;">Đang tải dữ liệu...</div>';
+    let arr = []; Object.keys(usersProfile).forEach(uid => { let prof = usersProfile[uid]; let w = prof.event_wins || 0; if(!w && prof.event_winner) w = 1; if(w > 0) arr.push({uid: uid, wins: w}); });
+    arr.sort((a,b) => b.wins - a.wins); arr = arr.slice(0, leaderboardLimit);
+    if(arr.length === 0) { list.innerHTML = '<div style="text-align:center; color:#9CA3AF; font-size:12px;">Chưa có ai chiến thắng sự kiện nào!</div>'; return; }
+    list.innerHTML = ''; arr.forEach((item, idx) => { let rank = idx + 1; let rankClass = rank === 1 ? 'lb-rank-1' : (rank === 2 ? 'lb-rank-2' : (rank === 3 ? 'lb-rank-3' : '')); let dName = getDisplayName(item.uid); let prof = usersProfile[item.uid] || {}; let nameEff = prof.name_effect && prof.name_effect !== 'none' ? prof.name_effect : ''; let auraEff = prof.aura_effect && prof.aura_effect !== 'none' ? prof.aura_effect : ''; let avtHtml = `<div class="avatar avatar-node ${auraEff}" style="width:30px; height:30px; font-size:12px; margin:0; ${getCustomAvatarStyle(item.uid)}" data-name="${item.uid}">${(!prof.avatar) ? dName[0].toUpperCase() : ''}</div>`; list.innerHTML += `<div class="lb-item"><div class="lb-rank ${rankClass}">#${rank}</div><div class="lb-info">${avtHtml}<span class="member-name-text ${nameEff}" style="margin-left:10px; cursor:default;">${dName}${getVerifiedIcon(item.uid)}</span></div><div class="lb-score">x${item.wins} Thắng</div></div>`; });
+}
+function closeLeaderboard() { document.getElementById('leaderboard-modal').style.display = 'none'; document.getElementById('lb-setting-wrap').style.display = 'none'; }
+function toggleLbSetting() { let wrap = document.getElementById('lb-setting-wrap'); if(wrap.style.display === 'none') { wrap.style.display = 'block'; document.getElementById('lb-limit-input').value = leaderboardLimit; } else { wrap.style.display = 'none'; } }
+function saveLbLimit() { let val = parseInt(document.getElementById('lb-limit-input').value); if(!val || val < 1) val = 50; db.ref('system/leaderboard_limit').set(val).then(() => { showToast("Đã lưu giới hạn bảng vinh danh!", "success"); toggleLbSetting(); openLeaderboard(); }); }
+function logoutUser() {
+    showConfirmModal("Bạn có chắc chắn muốn đăng xuất khỏi máy chủ chứ?", () => {
+        if(currentUserName) {
+            db.ref(`status/${currentUserName}/state`).set('offline');
+        }
+        auth.signOut().then(() => {
+            window.location.reload();
+        });
+    });
+}
+
+async function loginUser() { const email = document.getElementById('login-email').value.trim(); const pass = document.getElementById('login-password').value; if(!email || !pass) { showToast("Vui lòng nhập đủ thông tin!", "error"); return; } const btn = document.querySelector('#login-frame .btn-primary'); const oldText = btn.innerText; btn.innerText = "ĐANG XỬ LÝ..."; try { await auth.signInWithEmailAndPassword(email, pass); currentUserEmail = email; currentUserName = email.split('@')[0]; btn.innerText = oldText; initApp(); } catch (e) { btn.innerText = oldText; if (e.code === 'auth/too-many-requests') { showToast("Bị khóa tạm thời do thử quá nhiều! Chờ 5 phút.", "error"); } else { showToast("Sai email hoặc mật khẩu!", "error"); } } }
+async function registerUser() { const email = document.getElementById('reg-email').value.trim(); const pass = document.getElementById('reg-password').value; const conf = document.getElementById('reg-confirm').value; if(pass !== conf) return showToast("Mật khẩu không khớp!", "error"); if(pass.length < 6) return showToast("Mật khẩu phải từ 6 ký tự!", "error"); try { await auth.createUserWithEmailAndPassword(email, pass); showToast("Đăng ký thành công! Hãy đăng nhập.", "success"); showLogin(); } catch (e) { showToast("Email này có thể đã tồn tại hoặc lỗi!", "error"); } }
+
+function initApp() {
+    document.getElementById('auth-container').style.display = 'none'; document.getElementById('main-container').style.display = 'flex';
+    let meAvt = document.getElementById('me-avt'); meAvt.setAttribute('data-name', currentUserName); meAvt.onclick = () => openProfileModal(currentUserName);
+    if(currentUserName === 'tien') document.getElementById('btn-admin-panel').style.display = 'flex';
+    
+    db.ref('system/shop').on('value', snap => { let prices = snap.val() || {}; Object.keys(prices).forEach(k => { if(shopItems[k]) shopItems[k].price = prices[k].price; }); if(document.getElementById('shop-modal').style.display === 'flex') renderShopItems(); });
+    db.ref('system/wheel').on('value', snap => { if(snap.exists()) { let data = snap.val(); if(data.cost !== undefined) wheelConfig.cost = data.cost; if(data.rewards) { let defaultArr = [ { type: 'nothing', text: 'Chúc may mắn' }, { type: 'coin', val: 20, text: '+20 Xu' }, { type: 'coin', val: -10, text: 'Trừ 10 Xu' }, { type: 'aura', val: 'aura-eff-rare', text: 'Viền Tím' }, { type: 'coin', val: 100, text: '+100 Xu' }, { type: 'coin', val: 5, text: '+5 Xu' } ]; Object.keys(data.rewards).forEach(k => defaultArr[k] = data.rewards[k]); wheelConfig.rewards = defaultArr; } } if(document.getElementById('wheel-modal').style.display === 'flex') renderWheel(); });
+
+    db.ref('rooms/GLOBAL').once('value', snap => { if(!snap.exists()) db.ref('rooms/GLOBAL').set({ config: {name: 'sảnh-chính', owner: 'HỆ THỐNG', code: 'GLOBAL', approval: false, locked: false, maxMembers: 0, slowMode: 0}, members: {} }); });
+    db.ref(`users_profile/${currentUserName}/join_date`).once('value', snap => { if(!snap.exists()) db.ref(`users_profile/${currentUserName}/join_date`).set(Date.now()); });
+    db.ref('system/rules').on('value', snap => { let rules = snap.val(); if(!rules) { rules = "1. Tôn trọng tất cả thành viên trong cộng đồng.\n2. Không spam, chửi thề hoặc sử dụng ngôn từ kích động.\n3. Tuyệt đối không quảng cáo, buôn bán trái phép.\n4. Tuân thủ pháp luật Việt Nam trên không gian mạng.\n5. Quản trị viên (Admin) có quyền cảnh cáo hoặc trục xuất (Kick) thành viên vi phạm mà không cần báo trước.\n\nChúc các bạn trò chuyện vui vẻ!"; if(currentUserName === 'tien') db.ref('system/rules').set(rules); } document.getElementById('rules-content').value = rules; });
+    db.ref('system/rules_version').on('value', snap => { currentRulesVersion = snap.val() || 1; checkRulesAcceptance(); });
+    db.ref(`users_profile/${currentUserName}/accepted_rules_version`).on('value', snap => { userAcceptedVersion = snap.val() || 0; checkRulesAcceptance(); });
+    db.ref('system/used_tags').on('value', snap => { usedTags = snap.val() || {}; });
+    db.ref('system/leaderboard_limit').on('value', snap => { leaderboardLimit = snap.val() || 50; let disp = document.getElementById('lb-limit-disp'); if(disp) disp.innerText = leaderboardLimit; });
+
+    db.ref('.info/connected').on('value', snap => { if(snap.val() === true) { db.ref(`status/${currentUserName}/state`).onDisconnect().set('offline'); db.ref(`status/${currentUserName}/state`).set('online'); document.getElementById('my-status-dot').className = "status-dot dot-online"; } else { document.getElementById('my-status-dot').className = "status-dot offline"; } });
+    
+    db.ref('users_profile').on('value', snap => { 
+        usersProfile = snap.val() || {}; let myP = usersProfile[currentUserName] || {}; myCoins = myP.coins || 0; myInventory = myP.inventory || {};
+        document.getElementById('my-coins-disp').innerText = `🪙 ${myCoins} Xu`; if(document.getElementById('shop-modal').style.display === 'flex') document.getElementById('shop-my-coin').innerText = `${myCoins} Xu`;
+        updateAllAvatars(); updateMySidebarProfile(); renderRightSidebar(); 
+    });
+    
+    db.ref('status').on('value', snap => { usersStatus = snap.val() || {}; renderRightSidebar(); if (currentViewedProfile) { const stat = usersStatus[currentViewedProfile] || {}; document.getElementById('profile-status').innerText = stat.text ? `"${stat.text}"` : 'Chưa có trạng thái...'; } });
+    db.ref('rooms/GLOBAL/members').on('value', snap => { globalAdmins = snap.val() || {}; if (currentChannel) { updateMySidebarProfile(); renderRightSidebar(); } });
+    db.ref('rooms/GLOBAL/banned').on('value', snap => { const bans = snap.val() || {}; isGlobalBanned = !!bans[currentUserName]; if(isGlobalBanned) { document.body.classList.add('is-banned'); if(currentChannel !== 'GLOBAL') switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); } else { document.body.classList.remove('is-banned'); } });
+    db.ref('system/global_freeze').on('value', snap => {
+        let isFrozen = snap.val(); let wrapper = document.getElementById('input-area-wrapper'); let input = document.getElementById('msg-input'); let btns = wrapper.querySelectorAll('button'); let overlay = document.getElementById('freeze-overlay');
+        if(isFrozen && currentUserName !== 'tien') { input.disabled = true; input.classList.add('frozen-input'); input.placeholder = "Server đang bị SUPERME đóng băng!"; btns.forEach(b => b.disabled = true); if(!overlay) { overlay = document.createElement('div'); overlay.id = 'freeze-overlay'; overlay.className = 'frozen-overlay'; overlay.innerText = '❄️ SERVER ĐANG BỊ ĐÓNG BĂNG BỞI SUPERME ❄️'; wrapper.appendChild(overlay); } } 
+        else { input.disabled = false; input.classList.remove('frozen-input'); input.placeholder = "Nhập tin nhắn, gõ @tag hoặc /lệnh..."; btns.forEach(b => b.disabled = false); if(overlay) overlay.remove(); }
+    });
+    db.ref('system/global_announce').on('value', snap => { let data = snap.val(); if(data && data.text && data.ts && (Date.now() - data.ts < 10000)) { document.body.classList.add('shake-screen'); setTimeout(() => document.body.classList.remove('shake-screen'), 500); let banner = document.getElementById('announce-banner'); banner.innerText = `🚨 THÔNG BÁO SUPREME: ${data.text}`; banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 8000); if(currentChannel !== 'GLOBAL') { let badgeEl = document.getElementById('global-alert-badge'); if(badgeEl) badgeEl.innerHTML = `<span class="unread-badge" style="background:#EF4444; animation: pulseDot 1s infinite; white-space:nowrap; margin-left: 5px;">! DEV GỌI</span>`; } } });
+    setupGlobalUnreadListeners(); loadMyRooms();
+    document.getElementById('message-list').addEventListener('scroll', function() { if (this.scrollHeight - this.clientHeight <= this.scrollTop + 50) { localUnreadCount = 0; document.getElementById('new-msg-toast').style.display = 'none'; } });
+}
+
+function setupGlobalUnreadListeners() { db.ref('rooms').on('child_added', roomSnap => { let roomId = roomSnap.key; db.ref(`rooms/${roomId}/messages`).limitToLast(1).on('child_added', msgSnap => { if(roomId !== currentChannel && msgSnap.val().name !== currentUserName && myRooms[roomId]) { unreadCounts[roomId] = (unreadCounts[roomId] || 0) + 1; localStorage.setItem('tchat_unread', JSON.stringify(unreadCounts)); updateUnreadUI(); } }); }); }
+function updateUnreadUI() { Object.keys(unreadCounts).forEach(roomId => { let btn = document.getElementById(`btn-room-${roomId}`); if(btn) { let badge = btn.querySelector('.unread-badge'); if(unreadCounts[roomId] > 0) { let disp = unreadCounts[roomId] > 99 ? '99+' : unreadCounts[roomId]; if(!badge) { btn.innerHTML += `<span class="unread-badge">${disp}</span>`; } else { badge.innerText = disp; } } else { if(badge) badge.remove(); } } }); }
+function loadMyRooms() { db.ref(`users/${currentUserName}/rooms`).on('value', snap => { currentRenderId++; let myRenderId = currentRenderId; const container = document.getElementById('room-list-container'); container.innerHTML = `<button id="btn-room-GLOBAL" class="channel-btn ${currentChannel === 'GLOBAL' ? 'active' : ''}" onclick="switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL')"><div style="display:flex; align-items:center;"><span style="font-weight:800; color:#FCD34D;">🌐 sảnh-chính</span><span id="global-alert-badge"></span></div></button>`; myRooms = snap.val() || {}; if(!currentChannel) switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); Object.keys(myRooms).forEach(roomId => { if(roomId === 'GLOBAL') return; db.ref(`rooms/${roomId}/config`).once('value', rSnap => { if (myRenderId !== currentRenderId) return; const conf = rSnap.val(); if(conf) { const btn = document.createElement('button'); btn.id = `btn-room-${roomId}`; btn.className = `channel-btn ${currentChannel === roomId ? 'active' : ''}`; btn.innerHTML = `<span>${conf.code === 'DM' ? '🕵️' : '#'} ${conf.name}</span>`; btn.onclick = () => switchRoom(roomId, conf.name, conf.code); container.appendChild(btn); updateUnreadUI(); } else { db.ref(`users/${currentUserName}/rooms/${roomId}`).remove(); } }); }); updateUnreadUI(); }); }
+function openRoomModal(action) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); if(window.innerWidth <= 768) { document.getElementById('mobile-sidebar').classList.remove('active'); document.getElementById('sidebar-overlay').classList.remove('active'); } document.getElementById('room-modal').style.display = 'flex'; const input = document.getElementById('room-input-val'); input.value = ""; input.focus(); const appWrap = document.getElementById('room-approval-wrap'); document.getElementById('room-approval-cb').checked = false; if(action === 'create') { document.getElementById('room-modal-title').innerText = "Tạo Phòng Mới"; input.placeholder = "Nhập tên phòng cần tạo..."; appWrap.style.display = 'flex'; document.getElementById('room-confirm-btn').onclick = createRoom; } else { document.getElementById('room-modal-title').innerText = "Tham Gia Phòng"; input.placeholder = "Nhập mã CODE (VD: A1B2C)..."; appWrap.style.display = 'none'; document.getElementById('room-confirm-btn').onclick = joinRoom; } }
+function closeRoomModal() { document.getElementById('room-modal').style.display = 'none'; }
+
+function openRoomSettings() {
+    if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const myRole = roomRoles[currentUserName]; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isMod = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin; if(!isMod) return showToast("Chỉ Admin mới có quyền Cài đặt!", "error");
+    document.getElementById('settings-modal').style.display = 'flex'; document.getElementById('set-lock').checked = !!currentRoomConfig.locked; document.getElementById('set-approval').checked = !!currentRoomConfig.approval; document.getElementById('set-max').value = currentRoomConfig.maxMembers || 0; document.getElementById('set-slow').value = currentRoomConfig.slowMode || 0;
+    if(currentChannel === 'GLOBAL' || currentChannel === 'DM') { document.getElementById('wrap-set-approval').style.display = 'none'; document.getElementById('pending-section').style.display = 'none'; } else { document.getElementById('wrap-set-approval').style.display = 'flex'; document.getElementById('pending-section').style.display = 'flex'; loadPendingUsers(); }
+}
+function closeRoomSettings() { document.getElementById('settings-modal').style.display = 'none'; if(pendingListenerRef) db.ref(`rooms/${currentChannel}/pending`).off('value', pendingListenerRef); }
+function saveRoomSettings() { let locked = document.getElementById('set-lock').checked; let approval = document.getElementById('set-approval').checked; let maxMem = parseInt(document.getElementById('set-max').value) || 0; let slowMode = parseInt(document.getElementById('set-slow').value) || 0; if(maxMem < 0) maxMem = 0; if(slowMode < 0) slowMode = 0; if(slowMode > 120) slowMode = 120; let updates = { locked: locked, maxMembers: maxMem, slowMode: slowMode }; if(currentChannel !== 'GLOBAL' && currentChannel !== 'DM') updates.approval = approval; db.ref(`rooms/${currentChannel}/config`).update(updates).then(() => { showToast("Lưu cài đặt thành công!", "success"); closeRoomSettings(); }).catch(() => showToast("Lỗi khi lưu cài đặt!", "error")); }
+
+function loadPendingUsers() { if(pendingListenerRef) db.ref(`rooms/${currentChannel}/pending`).off('value', pendingListenerRef); pendingListenerRef = db.ref(`rooms/${currentChannel}/pending`).on('value', snap => { const pList = document.getElementById('pending-list'); pList.innerHTML = ''; const pending = snap.val() || {}; const keys = Object.keys(pending); document.getElementById('pending-count').innerText = keys.length; if(keys.length === 0) { pList.innerHTML = '<div style="color:#9CA3AF; font-size:12px; text-align:center;">Trống...</div>'; return; } keys.forEach(uid => { const dName = getDisplayName(uid); pList.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:8px 10px; border-radius:8px;"><span style="color:white; font-size:13px; font-weight:600;">${dName}${getVerifiedIcon(uid)}</span><div style="display:flex; gap:5px;"><button class="btn-success" style="height:25px; font-size:11px; padding:0 8px; margin:0;" onclick="approveUser('${uid}')">Duyệt</button><button class="btn-danger" style="height:25px; font-size:11px; padding:0 8px; margin:0;" onclick="rejectUser('${uid}')">Từ chối</button></div></div>`; }); }); }
+function approveUser(uid) { db.ref(`rooms/${currentChannel}/members/${uid}`).set('member'); db.ref(`users/${uid}/rooms/${currentChannel}`).set(true); db.ref(`rooms/${currentChannel}/pending/${uid}`).remove(); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🎉 Chào mừng chiến thần @${getTagId(uid)} đã vượt qua vòng phê duyệt!`, timestamp: Date.now() }); }
+function rejectUser(uid) { db.ref(`rooms/${currentChannel}/pending/${uid}`).remove(); }
+function openDmModal() { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng do đã bị cấm!", "error"); if(window.innerWidth <= 768) { document.getElementById('mobile-sidebar').classList.remove('active'); document.getElementById('sidebar-overlay').classList.remove('active'); } document.getElementById('dm-target-id').value = ''; document.getElementById('dm-modal').style.display = 'flex'; document.getElementById('dm-target-id').focus(); }
+function closeDmModal() { document.getElementById('dm-modal').style.display = 'none'; }
+function confirmDirectMessage() { let targetId = document.getElementById('dm-target-id').value.trim().toLowerCase(); if (!targetId) return; let targetUser = targetId; if(usedTags[targetId]) targetUser = usedTags[targetId]; let users = [currentUserName, targetUser].sort(); let dmChannel = `dm_${users[0]}_${users[1]}`; db.ref(`rooms/${dmChannel}/config`).once('value', snap => { if(!snap.exists()) { db.ref(`rooms/${dmChannel}`).set({ config: { name: `${getDisplayName(users[0])} & ${getDisplayName(users[1])}`, owner: 'none', code: 'DM', locked: false, maxMembers: 0, slowMode: 0 }, members: { [users[0]]: 'member', [users[1]]: 'member' } }); } db.ref(`users/${currentUserName}/rooms/${dmChannel}`).set(true); db.ref(`users/${targetUser}/rooms/${dmChannel}`).set(true); switchRoom(dmChannel, `${getDisplayName(targetUser)}`, 'DM'); closeDmModal(); }); }
+function openAdminPanel() { if(currentUserName !== 'tien') return; if(window.innerWidth <= 768) { document.getElementById('mobile-sidebar').classList.remove('active'); document.getElementById('sidebar-overlay').classList.remove('active'); } document.getElementById('admin-panel-modal').style.display = 'flex'; db.ref('rooms').on('value', snap => { const list = document.getElementById('admin-panel-list'); list.innerHTML = ''; snap.forEach(child => { const r = child.val(); const key = child.key; if(r.config) { const div = document.createElement('div'); div.className = 'admin-room-item'; div.innerHTML = `<div class="admin-room-info"><div class="admin-room-name">${r.config.code === 'DM' ? '🕵️' : '#'} ${r.config.name}</div><div class="admin-room-details">Chủ: ${getDisplayName(r.config.owner)} | Mã: ${r.config.code}</div></div><div class="admin-room-actions"><button class="btn-success" style="width:auto; height:30px; font-size:11px; padding:0 10px; margin:0;" onclick="switchRoom('${key}', '${r.config.name}', '${r.config.code}'); closeAdminPanel();">Vào</button><button class="btn-danger" style="width:auto; height:30px; font-size:11px; padding:0 10px; margin:0;" onclick="forceDeleteRoom('${key}')">Xóa</button></div>`; list.appendChild(div); } }); }); }
+function closeAdminPanel() { document.getElementById('admin-panel-modal').style.display = 'none'; db.ref('rooms').off('value'); }
+function createRoom() { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const roomName = document.getElementById('room-input-val').value.trim(); if(!roomName) return; const isApproval = document.getElementById('room-approval-cb').checked; const code = Math.random().toString(36).substr(2, 5).toUpperCase(); db.ref(`rooms/${code}`).set({ config: { name: roomName, owner: currentUserName, code: code, approval: isApproval, locked: false, maxMembers: 0, slowMode: 0 }, members: { [currentUserName]: 'owner' } }); db.ref(`users/${currentUserName}/rooms/${code}`).set(true); closeRoomModal(); switchRoom(code, roomName, code); }
+function joinRoom() { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const code = document.getElementById('room-input-val').value.trim().toUpperCase(); if(!code) return; db.ref(`rooms/${code}`).once('value', snap => { if(snap.exists() && snap.val().config.code !== 'DM' && snap.val().config.code !== 'GLOBAL') { const data = snap.val(); const config = data.config || {}; const mems = data.members || {}; const bannedList = data.banned || {}; if(bannedList[currentUserName]) return showToast("⛔ Bạn đã bị cấm cửa vĩnh viễn khỏi phòng này!", "error"); if(config.locked) return showToast("Phòng đã bị khóa, không thể tham gia!", "error"); let curMemCount = Object.keys(mems).length; if(config.maxMembers && config.maxMembers > 0 && curMemCount >= config.maxMembers) { return showToast("Phòng đã đạt giới hạn tối đa thành viên!", "error"); } if(config.approval && !mems[currentUserName]) { db.ref(`rooms/${code}/pending/${currentUserName}`).set(Date.now()); closeRoomModal(); return showToast("Đã gửi yêu cầu! Vui lòng chờ quản trị viên duyệt.", "success"); } db.ref(`rooms/${code}/members/${currentUserName}`).set('member'); db.ref(`users/${currentUserName}/rooms/${code}`).set(true); if(!mems[currentUserName]) { db.ref(`rooms/${code}/messages`).push({ name: "HỆ THỐNG", text: `🎉 Chào mừng chiến thần @${getTagId(currentUserName)} đã tham gia phòng chat!`, timestamp: Date.now() }); } closeRoomModal(); switchRoom(code, config.name, code); } else { showToast("Mã CODE không tồn tại hoặc bị xóa!", "error"); } }); }
+function deleteCurrentRoom() { if(currentChannel === 'GLOBAL' || currentChannel.startsWith('dm_')) return showToast("Không thể xóa phòng này!", "error"); showConfirmModal("Bạn có chắc chắn muốn XÓA VĨNH VIỄN phòng này?", () => { const rid = currentChannel; switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); db.ref(`rooms/${rid}/members`).once('value', snap => { const mems = snap.val() || {}; Object.keys(mems).forEach(m => db.ref(`users/${m}/rooms/${rid}`).remove()); db.ref(`rooms/${rid}`).remove(); }); }); }
+function forceDeleteRoom(rid) { if(rid === 'GLOBAL') return showToast("Không thể xóa Sảnh Chính!", "error"); showConfirmModal("Xác nhận hủy diệt phòng này khỏi máy chủ?", () => { db.ref(`rooms/${rid}/members`).once('value', snap => { const mems = snap.val() || {}; Object.keys(mems).forEach(m => db.ref(`users/${m}/rooms/${rid}`).remove()); db.ref(`rooms/${rid}`).remove(); }); if(currentChannel === rid) switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); }); }
+function pinMessage(msgKey) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isPow = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin; if(!isPow) return showToast("Bạn không có quyền ghim tin nhắn!", "error"); db.ref(`rooms/${currentChannel}/pinned/${msgKey}`).once('value', snap => { if(snap.exists()) { showToast("Tin nhắn này đã được ghim rồi!", "error"); } else { db.ref(`rooms/${currentChannel}/pinned/${msgKey}`).set(Date.now()); showToast("Đã ghim tin nhắn thành công!", "success"); } }); }
+function unpinMessage(msgKey) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isPow = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin; if(!isPow) return showToast("Bạn không có quyền gỡ ghim!", "error"); db.ref(`rooms/${currentChannel}/pinned/${msgKey}`).remove(); showToast("Đã gỡ ghim!", "success"); }
+function scrollToPinned(key = null) { let k = key || currentPinnedKey; if(k) { const el = document.getElementById(`msg-${k}`); if(el) { el.scrollIntoView({behavior: "smooth", block: "center"}); const bubble = el.querySelector('.bubble'); if(bubble) { bubble.style.transition = "box-shadow 0.3s"; bubble.style.boxShadow = "0 0 20px #00F0FF"; setTimeout(() => { bubble.style.boxShadow = "none"; }, 2000); } else { el.style.transition = "box-shadow 0.3s"; el.style.boxShadow = "0 0 20px #00F0FF"; setTimeout(() => { el.style.boxShadow = "none"; }, 2000); } } document.getElementById('pinned-dropdown').style.display = 'none'; } }
+function togglePinnedDropdown() { const d = document.getElementById('pinned-dropdown'); if (d.innerHTML === '') { scrollToPinned(currentPinnedKey); } else { d.style.display = d.style.display === 'none' ? 'flex' : 'none'; } }
+function votePoll(msgKey, idx) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); db.ref(`rooms/${currentChannel}/messages/${msgKey}/votes/${currentUserName}`).once('value', snap => { if(snap.val() === idx) db.ref(`rooms/${currentChannel}/messages/${msgKey}/votes/${currentUserName}`).remove(); else db.ref(`rooms/${currentChannel}/messages/${msgKey}/votes/${currentUserName}`).set(idx); }); }
+function voteReaction(msgKey, emoji) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); db.ref(`rooms/${currentChannel}/messages/${msgKey}/reactions/${emoji}/${currentUserName}`).once('value', snap => { if(snap.val()) db.ref(`rooms/${currentChannel}/messages/${msgKey}/reactions/${emoji}/${currentUserName}`).remove(); else db.ref(`rooms/${currentChannel}/messages/${msgKey}/reactions/${emoji}/${currentUserName}`).set(true); }); }
+
+function playScreenEffect(type) { let overlay = document.createElement('div'); overlay.className = `fx-${type}`; document.body.appendChild(overlay); if(type === 'fire') { for(let i=0; i<40; i++) { let particle = document.createElement('div'); particle.className = 'fx-fire-particle'; particle.style.left = Math.random() * 100 + 'vw'; particle.style.animationDuration = (Math.random() * 2 + 1.5) + 's'; particle.style.animationDelay = Math.random() * 1 + 's'; overlay.appendChild(particle); } } else if(type === 'ice') { for(let i=0; i<50; i++) { let particle = document.createElement('div'); particle.className = 'fx-ice-particle'; particle.style.left = Math.random() * 120 - 10 + 'vw'; particle.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's'; particle.style.animationDelay = Math.random() * 2 + 's'; overlay.appendChild(particle); } } setTimeout(() => { overlay.style.opacity = '0'; overlay.style.transition = 'opacity 1s ease-out'; setTimeout(() => overlay.remove(), 1000); }, 4000); }
+function updateMessagePermissions() { const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isPow = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin; document.querySelectorAll('.mod-action-btn').forEach(btn => { btn.style.display = isPow ? 'inline-block' : 'none'; }); document.querySelectorAll('.delete-action-btn').forEach(btn => { let sender = btn.getAttribute('data-sender'); btn.style.display = (isPow || sender === currentUserName) ? 'inline-block' : 'none'; }); }
+
+function stopSlowMode() { if(slowModeInterval) { clearInterval(slowModeInterval); slowModeInterval = null; } document.getElementById('input-area-wrapper').classList.remove('slow-mode-active'); }
+function checkSlowMode() { const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isMod = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin; if (isMod || !currentRoomConfig.slowMode || currentRoomConfig.slowMode <= 0) { stopSlowMode(); return true; } let timePassed = Math.floor((Date.now() - lastMessageTime) / 1000); let waitTime = currentRoomConfig.slowMode; if (timePassed < waitTime) { let timeLeft = waitTime - timePassed; document.getElementById('input-area-wrapper').classList.add('slow-mode-active'); document.getElementById('slow-mode-countdown').innerText = timeLeft; if(!slowModeInterval) { slowModeInterval = setInterval(() => { let pPassed = Math.floor((Date.now() - lastMessageTime) / 1000); let pLeft = waitTime - pPassed; if(pLeft <= 0) { stopSlowMode(); } else { document.getElementById('slow-mode-countdown').innerText = pLeft; } }, 1000); } return false; } return true; }
+
+function renderEventGrid(ev) {
+    let grid = document.getElementById('event-grid'); grid.innerHTML = ''; let opened = ev.opened || {}; let myOpen = Object.values(opened).includes(currentUserName);
+    ev.boxes.forEach((boxType, i) => {
+        let boxEl = document.createElement('div'); boxEl.className = 'event-box';
+        if(opened[i]) { boxEl.classList.add('opened'); if(boxType === 'W') boxEl.innerHTML = '👑'; else boxEl.innerHTML = '🤡'; } 
+        else {
+            boxEl.innerHTML = '🎁';
+            boxEl.onclick = () => {
+                if(myOpen) return showToast("Bạn đã bốc rồi, chừa người khác với!", "error");
+                db.ref(`rooms/${currentChannel}/event/opened/${i}`).transaction(curr => { if(curr) return; return currentUserName; }, (error, committed, snap) => {
+                    if(committed && snap.val() === currentUserName) {
+                        if(boxType === 'W') {
+                            db.ref(`users_profile/${currentUserName}/event_winner`).set(true); db.ref(`users_profile/${currentUserName}/event_wins`).set(firebase.database.ServerValue.increment(1));
+                            db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🎉 Chúc mừng ${getDisplayName(currentUserName)} nhân phẩm bùng nổ, bốc trúng thẻ [🏆 WINNER]!`, timestamp: Date.now() }); playScreenEffect('fire');
+                        } else { showToast("Rất tiếc, chúc bạn may mắn lần sau!", "error"); }
+                    } else { showToast("Hộp này đã bị người khác nhanh tay nẫng mất!", "error"); }
+                });
+            };
+        }
+        grid.appendChild(boxEl);
+    });
+}
+
+function betBauCua(msgKey, animal) {
+    if(isGlobalBanned) return showToast("Bị cấm thì nghỉ chơi!", "error");
+    
+    openCustomPrompt(`CƯỢC CHO [ ${baucuaIcons[animal]} ]`, "", "Nhập số T-Coin...", (amtStr) => {
+        if(!amtStr || isNaN(amtStr) || parseInt(amtStr) <= 0) return;
+        let amt = parseInt(amtStr);
+        if(myCoins < amt) return showToast("Số dư T-Coin không đủ để cược!", "error");
+        
+        db.ref(`users_profile/${currentUserName}/coins`).transaction(curr => {
+            if((curr||0) < amt) return;
+            return curr - amt;
+        }, (err, committed, snap) => {
+            if(committed && snap.val() !== null) {
+                db.ref(`rooms/${currentChannel}/messages/${msgKey}/bauCuaData/bets/${currentUserName}/${animal}`).set(firebase.database.ServerValue.increment(amt));
+                showToast(`Đặt cược ${amt} xu thành công!`, "success");
+            } else {
+                showToast("Đặt cược thất bại do hết xu!", "error");
+            }
+        });
+    });
+}
+
+function switchRoom(roomId, roomName, code) {
+    if(isGlobalBanned && roomId !== 'GLOBAL') { showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); return; }
+    if(messagesRef) messagesRef.off(); if(pinnedRef) pinnedRef.off(); if(configRef) configRef.off(); if(membersRef) membersRef.off(); if(typingRef) typingRef.off(); if(seenRef) seenRef.off(); if(devEnterRef) devEnterRef.off(); if(effectRef) effectRef.off();
+    if(window.eventListenerRef) db.ref(`rooms/${currentChannel}/event`).off('value', window.eventListenerRef);
+    if(window.baucuaTimers) {
+    Object.values(window.baucuaTimers).forEach(t => clearInterval(t));
+    window.baucuaTimers = {};
+}
+
+    stopSlowMode(); lastMessageTime = 0; window.currentEventTs = 0; localUnreadCount = 0;
+    document.getElementById('new-msg-toast').style.display = 'none'; document.getElementById('active-event-banner').style.display = 'none';
+    currentChannel = roomId; document.getElementById('channel-title').innerText = `${code === 'DM' ? '🕵️' : '#'} ${roomName}`;
+    const codeDisplay = document.getElementById('room-code-display'); if(roomId === 'GLOBAL' || code === 'DM') codeDisplay.style.display = 'none'; else { codeDisplay.style.display = 'block'; codeDisplay.innerText = `CODE: ${code}`; }
+    if(window.innerWidth <= 768) toggleSidebar('left');
+    if (roomId === 'GLOBAL') { let badgeEl = document.getElementById('global-alert-badge'); if(badgeEl) badgeEl.innerHTML = ''; }
+    unreadCounts[roomId] = 0; localStorage.setItem('tchat_unread', JSON.stringify(unreadCounts)); updateUnreadUI();
+    document.querySelectorAll('.channel-btn').forEach(btn => btn.classList.remove('active'));
+    setTimeout(() => { const btns = document.getElementById('room-list-container').children; for(let b of btns) { if(b.innerText.includes(roomName)) b.classList.add('active'); } }, 100);
+    document.getElementById('message-list').innerHTML = '';
+    
+    messagesRef = db.ref(`rooms/${roomId}/messages`); pinnedRef = db.ref(`rooms/${roomId}/pinned`); configRef = db.ref(`rooms/${roomId}/config`); membersRef = db.ref(`rooms/${roomId}/members`); typingRef = db.ref(`rooms/${roomId}/typing`); seenRef = db.ref(`rooms/${roomId}/seen`); devEnterRef = db.ref(`rooms/${roomId}/dev_enter`); effectRef = db.ref(`rooms/${roomId}/effect`);
+    
+    
+    devEnterRef.on('value', snap => { if(!snap.exists()) return; let t = snap.val(); if(Date.now() - t < 3000 && !document.querySelector('.dev-supreme-banner')) { document.body.classList.add('shake-screen'); let banner = document.createElement('div'); banner.className = 'dev-supreme-banner'; banner.innerText = '⚠️ DEV SUPREME ĐANG TRỰC TUYẾN! ⚠️'; document.body.appendChild(banner); setTimeout(() => { document.body.classList.remove('shake-screen'); }, 500); setTimeout(() => { banner.remove(); }, 4000); } });
+    effectRef.on('value', snap => { let val = snap.val(); if(val && val.type && val.ts) { if(Date.now() - val.ts < 5000) { playScreenEffect(val.type); } } });
+
+    window.eventListenerRef = db.ref(`rooms/${currentChannel}/event`).on('value', snap => {
+        let ev = snap.val(); let banner = document.getElementById('active-event-banner'); let modal = document.getElementById('event-modal');
+        if(!ev || !ev.ts) { modal.style.display = 'none'; banner.style.display = 'none'; if(window.eventTimerInterval) clearInterval(window.eventTimerInterval); return; }
+        let elapsed = Math.floor((Date.now() - ev.ts) / 1000); if(elapsed >= 30) { modal.style.display = 'none'; banner.style.display = 'none'; return; }
+        banner.style.display = 'block'; if(window.currentEventTs !== ev.ts) { modal.style.display = 'flex'; window.currentEventTs = ev.ts; } renderEventGrid(ev);
+        if(window.eventTimerInterval) clearInterval(window.eventTimerInterval);
+        window.eventTimerInterval = setInterval(() => { let elap = Math.floor((Date.now() - ev.ts) / 1000); let left = 30 - elap; if(left <= 0) { clearInterval(window.eventTimerInterval); modal.style.display = 'none'; banner.style.display = 'none'; } else { document.getElementById('event-countdown').innerText = left; banner.innerHTML = `🎁 SỰ KIỆN ĐANG DIỄN RA: BỐC MẢ NHÂN PHẨM (Còn ${left}s - Bấm để mở)`; } }, 1000);
+    });
+
+    configRef.on('value', snap => { currentRoomConfig = snap.val() || {}; checkSlowMode(); });
+    let isFirstLoad = true; messagesRef.once('value', snap => { isFirstLoad = false; });
+    messagesRef.on('child_added', (snapshot) => { const data = snapshot.val(); if(data && data.name) { renderMessage(snapshot.key, data); if(!isFirstLoad && data.name !== currentUserName) { seenRef.child(currentUserName).set(snapshot.key); } } });
+    messagesRef.on('child_changed', (snapshot) => { const data = snapshot.val(); if(data) renderMessage(snapshot.key, data, true); });
+    messagesRef.on('child_removed', (snapshot) => { const el = document.getElementById(`msg-${snapshot.key}`); if(el) el.remove(); });
+    
+    pinnedRef.on('value', snap => {
+        let pins = snap.val() || {}; let keys = Object.keys(pins); const pBar = document.getElementById('pinned-bar'); const pDrop = document.getElementById('pinned-dropdown');
+        if (keys.length === 0) { pBar.style.display = 'none'; pDrop.style.display = 'none'; return; }
+        pBar.style.display = 'flex'; currentPinnedKey = keys[keys.length-1];
+        const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isPow = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin;
+        if (keys.length === 1) {
+            document.getElementById('pinned-title-text').innerText = "Đã ghim tin nhắn"; document.getElementById('btn-unpin-main').style.display = isPow ? 'block' : 'none'; pDrop.style.display = 'none'; pDrop.innerHTML = '';
+            db.ref(`rooms/${roomId}/messages/${currentPinnedKey}`).once('value', mSnap => {
+                const mData = mSnap.val();
+                if (mData) { let txt = mData.isPoll ? `📊 Bình chọn: ${mData.pollData.q}` : (mData.isBauCua ? `🎲 Bầu Cua Không Gian` : mData.text); if(txt.startsWith("[IMG|")) txt = "[Hình ảnh đính kèm]"; document.getElementById('pinned-text').innerHTML = `${getDisplayName(mData.name)}${getVerifiedIcon(mData.name)}: ${txt.replace(/</g, "&lt;").replace(/>/g, "&gt;")}`; } 
+                else { pinnedRef.child(currentPinnedKey).remove(); }
+            });
+        } else {
+            document.getElementById('btn-unpin-main').style.display = 'none'; document.getElementById('pinned-title-text').innerHTML = `Đã ghim tin nhắn <span class="pinned-badge">+${keys.length-1}</span> ▾`; document.getElementById('pinned-text').innerText = "Bấm để xem danh sách ghim..."; pDrop.innerHTML = '';
+            keys.forEach(k => { db.ref(`rooms/${roomId}/messages/${k}`).once('value', mSnap => { const mData = mSnap.val(); if(mData) { let txt = mData.isPoll ? `📊 Bình chọn: ${mData.pollData.q}` : (mData.isBauCua ? `🎲 Bầu Cua Không Gian` : mData.text); if(txt.startsWith("[IMG|")) txt = "[Hình ảnh đính kèm]"; let btnHtml = isPow ? `<button class="action-btn" style="color:#EF4444; border-color:rgba(239,68,68,0.3);" onclick="unpinMessage('${k}'); event.stopPropagation();">Gỡ</button>` : ''; pDrop.innerHTML += `<div class="pinned-item" onclick="scrollToPinned('${k}')"><div class="pinned-item-info"><div class="pinned-item-author">${getDisplayName(mData.name)}${getVerifiedIcon(mData.name)}</div><div class="pinned-item-text">${txt.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div></div>${btnHtml}</div>`; } else { pinnedRef.child(k).remove(); } }); });
+        }
+    });
+    
+    seenRef.on('value', snap => {
+        document.querySelectorAll('.seen-container').forEach(el => el.remove()); const seenData = snap.val() || {}; let grouped = {};
+        Object.keys(seenData).forEach(u => { if(u !== currentUserName) { const mk = seenData[u]; if(!grouped[mk]) grouped[mk] = []; grouped[mk].push(u); } });
+        Object.keys(grouped).forEach(mk => {
+            const msgEl = document.getElementById(`msg-${mk}`);
+            if(msgEl) {
+                let container = msgEl.querySelector('.seen-container'); if(!container) { container = document.createElement('div'); container.className = 'seen-container'; const msgContent = msgEl.querySelector('.msg-content') || msgEl.querySelector('.bubble'); if(msgContent) msgContent.appendChild(container); }
+                let users = grouped[mk]; let limit = 4;
+                for(let i=0; i<Math.min(users.length, limit); i++) { let u = users[i]; let avt = document.createElement('div'); avt.className = 'seen-avatar avatar-node'; avt.setAttribute('data-name', u); avt.style = getCustomAvatarStyle(u); let dName = getDisplayName(u); avt.title = `Đã xem bởi ${dName}`; avt.innerText = (!usersProfile[u.toLowerCase()] || !usersProfile[u.toLowerCase()].avatar) ? dName[0].toUpperCase() : ''; if(container) container.appendChild(avt); }
+                if(users.length > limit) { let plus = document.createElement('div'); plus.className = 'seen-avatar'; plus.style.backgroundColor = 'rgba(255,255,255,0.2)'; plus.style.fontSize = '8px'; plus.style.fontWeight = 'bold'; plus.style.border = '1px solid rgba(255,255,255,0.1)'; plus.innerText = `+${users.length - limit}`; if(container) container.appendChild(plus); }
+            }
+        });
+    });
+
+    typingRef.on('value', snap => { const typers = []; snap.forEach(child => { if(child.key !== currentUserName && child.val() === true) typers.push(getDisplayName(child.key)); }); const ind = document.getElementById('typing-indicator'); if(typers.length > 0) { ind.style.display = 'block'; ind.innerText = `${typers.join(', ')} đang soạn tin nhắn...`; } else { ind.style.display = 'none'; } });
+    membersRef.on('value', snap => {
+        roomRoles = snap.val() || {}; if(currentUserName === 'tien') roomRoles['tien'] = 'owner'; const myRole = roomRoles[currentUserName];
+        if (!myRole && currentUserName !== 'tien' && roomId !== 'GLOBAL' && code !== 'DM') { showToast("Bạn đã bị trục xuất khỏi phòng này!", "error"); switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); return; }
+        const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner'; const isMod = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin;
+        document.querySelectorAll('.command-item.mod-only').forEach(el => { el.style.display = isMod ? 'flex' : 'none'; });
+        const isDev = currentUserName === 'tien'; document.querySelectorAll('.command-item.dev-only').forEach(el => { el.style.display = isDev ? 'flex' : 'none'; });
+        document.getElementById('btn-room-settings').style.display = isMod ? 'block' : 'none';
+        if(roomId === 'GLOBAL') { document.getElementById('btn-leave-room').style.display = 'none'; } else { document.getElementById('btn-leave-room').style.display = 'block'; }
+        updateMySidebarProfile(); updateMessagePermissions(); checkSlowMode(); 
+        document.querySelectorAll('.chat-role-badge').forEach(el => { let uName = el.getAttribute('data-user'); el.innerHTML = getRoleBadge(uName); });
+        if((currentUserName === 'tien' || myRole === 'owner') && roomId !== 'GLOBAL' && code !== 'DM') document.getElementById('btn-delete-room').style.display = 'block'; else document.getElementById('btn-delete-room').style.display = 'none';
+        renderRightSidebar();
+    });
+}
+
+function renderRightSidebar() {
+    if(!currentChannel) return; const list = document.getElementById('right-member-list'); list.innerHTML = ''; let onlineCount = 0; let totalCount = 0;
+    const members = Object.keys(roomRoles).sort((a,b) => { let rankA = roomRoles[a] === 'owner' ? 1 : (roomRoles[a] === 'admin' ? 2 : ((globalAdmins[a] === 'admin' || globalAdmins[a] === 'owner') ? 3 : 4)); let rankB = roomRoles[b] === 'owner' ? 1 : (roomRoles[b] === 'admin' ? 2 : ((globalAdmins[b] === 'admin' || globalAdmins[b] === 'owner') ? 3 : 4)); return rankA - rankB; });
+    members.forEach(mName => {
+        totalCount++; const statData = usersStatus[mName] || { state: 'offline', text: '' }; if(statData.state === 'online') onlineCount++;
+        const badge = getRoleBadge(mName); const el = document.createElement('div'); el.className = 'member-row';
+        let dName = getDisplayName(mName); let prof = usersProfile[mName.toLowerCase()] || {}; let auraEff = prof.aura_effect && prof.aura_effect !== 'none' ? prof.aura_effect : ''; let nameEff = prof.name_effect && prof.name_effect !== 'none' ? prof.name_effect : '';
+        let avtHtml = `<div class="avatar clickable-avatar avatar-node ${auraEff}" style="width:30px; height:30px; font-size:12px; ${getCustomAvatarStyle(mName)}" data-name="${mName}" onclick="openProfileModal('${mName}')">${(!usersProfile[mName.toLowerCase()] || !usersProfile[mName.toLowerCase()].avatar) ? dName[0].toUpperCase() : ''}</div>`;
+        el.innerHTML = `<div class="status-dot ${statData.state==='online' ? '' : 'offline'}"></div>${avtHtml}<div class="member-info"><div class="member-name-text clickable-avatar ${nameEff}" onclick="openProfileModal('${mName}')">${badge}${dName}${getVerifiedIcon(mName)}</div>${statData.text ? `<div class="member-status-text">${statData.text}</div>` : ''}</div>`;
+        list.appendChild(el);
+    });
+    document.getElementById('online-counter').innerText = `ONLINE: ${onlineCount} | TỔNG: ${totalCount}`;
+}
+
+function renderMessage(msgKey, data, isUpdate = false) {
+    const msgList = document.getElementById('message-list');
+    const isMe = data.name === currentUserName; const isSys = data.name === 'HỆ THỐNG'; const isDevMsg = data.name === 'tien';
+    const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner';
+    const isPowerful = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin; const canDelete = isMe || isPowerful;
+    let actualText = data.text || ''; let isReply = false; let repName = ""; let repText = "";
+    
+    if (actualText.startsWith("[REP|")) { try { let parts = actualText.split("|]"); let meta = parts[0].replace("[REP|", "").split("||"); repName = meta[0]; repText = meta[1]; actualText = parts[1]; isReply = true; if(repText.startsWith("[IMG|")) repText = "[Hình ảnh]"; } catch(e) {} }
+    if (!data.isPoll && !data.isBauCua && !actualText.startsWith("[IMG|")) { actualText = actualText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    
+    let contentHtml = "";
+    if (data.isPoll) {
+        let optsHtml = ''; let totalVotes = 0; let votes = data.votes || {}; let counts = {};
+        data.pollData.opts.forEach((o, i) => counts[i] = 0); Object.values(votes).forEach(v => counts[v] = (counts[v]||0) + 1); totalVotes = Object.keys(votes).length;
+        data.pollData.opts.forEach((opt, idx) => { let c = counts[idx]; let pct = totalVotes === 0 ? 0 : Math.round((c/totalVotes)*100); let myVote = votes[currentUserName] === idx ? 'picked' : ''; optsHtml += `<div class="poll-opt ${myVote}" onclick="votePoll('${msgKey}', ${idx})"><div class="poll-bar" style="width:${pct}%"></div><div class="poll-txt"><span>${opt}</span><span>${c} (${pct}%)</span></div></div>`; });
+        contentHtml = `<div class="poll-box"><div class="poll-q">📊 ${data.pollData.q}</div>${optsHtml}</div>`;
+    }
+    else if (data.isBauCua) {
+        let bcData = data.bauCuaData || {}; let isClosed = bcData.status === 'finished'; let timeLeft = 0;
+        if(!isClosed) { timeLeft = Math.max(0, 30 - Math.floor((Date.now() - bcData.ts) / 1000)); if(timeLeft === 0 && !window[`bc_resolving_${msgKey}`] && currentUserName === data.name) { window[`bc_resolving_${msgKey}`] = true; resolveBauCua(msgKey); } }
+        let gridHtml = ''; let totalBets = { 'nai':0, 'bau':0, 'ga':0, 'ca':0, 'cua':0, 'tom':0 };
+        if(bcData.bets) { Object.keys(bcData.bets).forEach(uid => { Object.keys(bcData.bets[uid]).forEach(animal => { totalBets[animal] += bcData.bets[uid][animal]; }); }); }
+        ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'].forEach(a => {
+            let myB = (bcData.bets && bcData.bets[currentUserName] && bcData.bets[currentUserName][a]) ? bcData.bets[currentUserName][a] : 0;
+            let act = myB > 0 ? 'border-color:#FCD34D; background:rgba(255,255,255,0.1);' : '';
+            gridHtml += `<div class="baucua-item" style="${act}" ${!isClosed ? `onclick="betBauCua('${msgKey}', '${a}')"` : ''}><div class="baucua-icon">${baucuaIcons[a]}</div><div class="baucua-name">${a}</div><div class="baucua-bet">Tổng: ${totalBets[a]}</div>${myB > 0 ? `<div style="color:#10B981; font-size:10px; font-weight:bold;">Bạn cược: ${myB}</div>` : ''}</div>`;
+        });
+        let resultHtml = '';
+        if(isClosed && bcData.result) { resultHtml = `<div class="baucua-dice-box"><div class="baucua-dice">${baucuaIcons[bcData.result[0]]}</div><div class="baucua-dice">${baucuaIcons[bcData.result[1]]}</div><div class="baucua-dice">${baucuaIcons[bcData.result[2]]}</div></div>`; }
+        contentHtml = `<div class="poll-box" style="width:320px; border-color:#F59E0B;"><div class="poll-q" style="text-align:center; font-size:16px;">🎲 SÒNG BẦU CUA ${isClosed ? '(ĐÃ ĐÓNG)' : `<span id="bc-timer-${msgKey}">${timeLeft}s</span>`}</div>${resultHtml}<div class="baucua-grid">${gridHtml}</div>${!isClosed ? `<div style="font-size:10px; color:#9CA3AF; text-align:center; margin-top:10px;">Bấm vào ô để cược bằng Xu</div>` : ''}</div>`;
+        
+        if(!window.baucuaTimers) window.baucuaTimers = {};
+        if(!isClosed && !window.baucuaTimers[msgKey]) { 
+            window.baucuaTimers[msgKey] = setInterval(() => { 
+                let el = document.getElementById(`bc-timer-${msgKey}`); 
+                if(el) { 
+                    let left = Math.max(0, 30 - Math.floor((Date.now() - bcData.ts) / 1000)); 
+                    el.innerText = left + 's'; 
+                    if(left === 0) {
+                        clearInterval(window.baucuaTimers[msgKey]); 
+                        window.baucuaTimers[msgKey] = null;
+                        if(!window[`bc_resolving_${msgKey}`] && currentUserName === data.name) { 
+                            window[`bc_resolving_${msgKey}`] = true; 
+                            resolveBauCua(msgKey); 
+                        }
+                    } 
+                } else {
+                    clearInterval(window.baucuaTimers[msgKey]); 
+                    window.baucuaTimers[msgKey] = null;
+                }
+            }, 1000); 
+        }
+    }
+    else if (actualText.startsWith("[IMG|")) { let b64Str = actualText.replace("[IMG|", "").replace("]", ""); contentHtml = `<img src="data:image/jpeg;base64,${b64Str}">`; } 
+    else { 
+        let formattedText = actualText.replace(/@([a-zA-Z0-9_]+)/g, '<span class="tag-highlight">@$1</span>');
+        formattedText = formattedText.replace(/```([\s\S]*?)```/g, '<div class="code-block">$1</div>');
+        const ytMatch = formattedText.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        contentHtml = ytMatch ? formattedText + `<br><iframe class="youtube-preview" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe>` : formattedText;
+    }
+    
+    let reactionsHtml = '';
+    if(data.reactions) {
+        reactionsHtml += `<div class="reactions-display">`;
+        Object.keys(data.reactions).forEach(emj => { let count = Object.keys(data.reactions[emj]).length; let active = data.reactions[emj][currentUserName] ? 'active' : ''; reactionsHtml += `<div class="reaction-pill ${active}" onclick="voteReaction('${msgKey}', '${emj}')"><span>${emj}</span><span>${count}</span></div>`; });
+        reactionsHtml += `</div>`;
+    }
+    
+    const timeStr = new Date(data.timestamp || Date.now()).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+    let replyHtml = isReply ? `<div class="quote-box"><div class="quote-author">↪ Đã trả lời ${getDisplayName(repName)}</div><div class="quote-text">${repText}</div></div>` : "";
+    let actionHtml = !isSys ? `<div class="msg-actions"><button class="action-btn" onclick="prepareReply('${data.name}', '${actualText.replace(/'/g, "\\'")}')">Trả lời</button><button class="action-btn mod-action-btn" style="display:${isPowerful ? 'inline-block' : 'none'};" onclick="pinMessage('${msgKey}')">Ghim</button><button class="action-btn delete-action-btn" style="color:#EF4444; border-color:rgba(239,68,68,0.3); display:${canDelete ? 'inline-block' : 'none'};" onclick="deleteMessage('${msgKey}')" data-sender="${data.name}">Xóa</button></div>` : '';
+    let reactionHoverHtml = !isSys ? `<div class="reaction-bar-hover"><span class="react-emj" onclick="voteReaction('${msgKey}', '❤️')">❤️</span><span class="react-emj" onclick="voteReaction('${msgKey}', '😂')">😂</span><span class="react-emj" onclick="voteReaction('${msgKey}', '👍')">👍</span></div>` : '';
+
+    const div = document.createElement('div');
+    if (isSys) { div.className = "msg-row system"; div.id = `msg-${msgKey}`; div.innerHTML = `<div class="bubble">${contentHtml}</div>`; } 
+    else {
+        div.className = `msg-row ${isMe ? 'me' : 'other'}`; div.id = `msg-${msgKey}`;
+        let prof = usersProfile[data.name.toLowerCase()] || {}; let avtHtml = `<div class="avatar clickable-avatar avatar-node ${prof.aura_effect || ''}" style="${getCustomAvatarStyle(data.name)}" data-name="${data.name}" onclick="openProfileModal('${data.name}')">${(!prof.avatar) ? getDisplayName(data.name)[0].toUpperCase() : ''}</div>`;
+        div.innerHTML = `${avtHtml}<div class="msg-content">${reactionHoverHtml}<div class="msg-header"><span class="chat-role-badge" data-user="${data.name}">${getRoleBadge(data.name)}</span><span class="msg-name ${prof.name_effect || ''}" onclick="openProfileModal('${data.name}')" data-name="${data.name}">${getDisplayName(data.name)}${getVerifiedIcon(data.name)}</span><span class="msg-time">${timeStr}</span></div><div class="bubble ${isDevMsg ? 'bubble-dev' : ''}">${replyHtml}${contentHtml}${reactionsHtml}</div></div>${actionHtml}`;
+    }
+
+    let isScrolledToBottom = msgList.scrollHeight - msgList.clientHeight <= msgList.scrollTop + 150;
+    let existingDiv = document.getElementById(`msg-${msgKey}`);
+    
+    if(existingDiv) { existingDiv.innerHTML = div.innerHTML; existingDiv.className = div.className; } 
+    else {
+        msgList.appendChild(div);
+        if(isScrolledToBottom || isMe) { setTimeout(() => { msgList.scrollTop = msgList.scrollHeight; }, 50); } 
+        else if(!isFirstLoad) { localUnreadCount++; let toast = document.getElementById('new-msg-toast'); toast.style.display = 'flex'; toast.querySelector('span').innerText = localUnreadCount > 99 ? '99+' : localUnreadCount; }
+    }
+}
+
+function resolveBauCua(msgKey) {
+    db.ref(`rooms/${currentChannel}/messages/${msgKey}`).once('value', snap => {
+        let data = snap.val(); if(!data || !data.isBauCua || data.bauCuaData.status === 'finished') return;
+        let animals = ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'];
+        let result = [ animals[Math.floor(Math.random()*6)], animals[Math.floor(Math.random()*6)], animals[Math.floor(Math.random()*6)] ];
+        let counts = {}; result.forEach(a => counts[a] = (counts[a]||0) + 1);
+        let bets = data.bauCuaData.bets || {}; let payoutUpdates = {}; let summary = [];
+        
+        Object.keys(bets).forEach(uid => {
+            let totalWin = 0;
+            Object.keys(bets[uid]).forEach(a => { let betAmt = bets[uid][a]; if(counts[a]) { totalWin += betAmt + (betAmt * counts[a]); } });
+            if(totalWin > 0) { payoutUpdates[`users_profile/${uid}/coins`] = firebase.database.ServerValue.increment(totalWin); summary.push(`${getDisplayName(uid)} (+${totalWin})`); }
+        });
+        
+        db.ref(`rooms/${currentChannel}/messages/${msgKey}/bauCuaData`).update({ status: 'finished', result: result }).then(() => {
+            if(Object.keys(payoutUpdates).length > 0) db.ref().update(payoutUpdates);
+            let resultStr = summary.length > 0 ? `Chúc mừng: ${summary.join(', ')}` : 'Nhà cái húp trọn!';
+            db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🎲 Kết quả Bầu Cua: ${baucuaIcons[result[0]]} ${baucuaIcons[result[1]]} ${baucuaIcons[result[2]]}. ${resultStr}`, timestamp: Date.now() });
+        });
+    });
+}
+
+function insertEmoji(emoji) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const input = document.getElementById('msg-input'); const start = input.selectionStart; const end = input.selectionEnd; input.value = input.value.substring(0, start) + emoji + input.value.substring(end); input.focus(); input.selectionStart = input.selectionEnd = start + emoji.length; }
+function insertCommand(cmd) { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const i = document.getElementById('msg-input'); i.value = cmd + (cmd === '/clear' || cmd === '/freeze' || cmd === '/fire' || cmd === '/ice' || cmd === '/thunder' || cmd === '/event' || cmd === '/clear_event' || cmd === '/baucua' ? '' : ' '); i.focus(); document.getElementById('command-picker').style.display = 'none'; }
+function toggleEmojiPicker() { if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); const ep = document.getElementById('emoji-picker'); const cp = document.getElementById('command-picker'); ep.style.display = ep.style.display === 'none' ? 'grid' : 'none'; cp.style.display = 'none'; }
+function handleInputEvent(e) { const val = e.target.value; const cmdPicker = document.getElementById('command-picker'); const emojiPicker = document.getElementById('emoji-picker'); if (val.startsWith('/')) { cmdPicker.style.display = 'flex'; emojiPicker.style.display = 'none'; } else { cmdPicker.style.display = 'none'; } }
+document.addEventListener('click', function(e) { const cmdPicker = document.getElementById('command-picker'); const emojiPicker = document.getElementById('emoji-picker'); const input = document.getElementById('msg-input'); const emojiBtn = document.querySelector('.emoji-btn'); if (!cmdPicker.contains(e.target) && !emojiPicker.contains(e.target) && e.target !== input && e.target !== emojiBtn) { cmdPicker.style.display = 'none'; emojiPicker.style.display = 'none'; } });
+
+function sendText() {
+    if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error");
+    const input = document.getElementById('msg-input'); let text = input.value.trim(); if (!text || !currentChannel) return;
+    if (currentChannel !== 'GLOBAL' && currentChannel.indexOf('dm_') === -1 && currentUserName !== 'tien' && !roomRoles[currentUserName]) { showToast("Bạn không còn là thành viên của phòng này!", "error"); switchRoom('GLOBAL', 'sảnh-chính', 'GLOBAL'); return; }
+    if (!checkSlowMode()) return; 
+    db.ref(`rooms/${currentChannel}/muted/${currentUserName}`).once('value', mSnap => {
+        if(mSnap.exists() && mSnap.val() > Date.now() && currentUserName !== 'tien') { let left = Math.ceil((mSnap.val() - Date.now())/60000); showToast(`Bạn đang bị cấm chat! Thử lại sau ${left} phút.`, "error"); } 
+        else { processSend(text, input); }
+    });
+}
+
+function processSend(text, input) {
+    const myRole = roomRoles[currentUserName] || 'member'; const isGlobalAdmin = globalAdmins[currentUserName] === 'admin' || globalAdmins[currentUserName] === 'owner';
+    const isMod = currentUserName === 'tien' || myRole === 'owner' || myRole === 'admin' || isGlobalAdmin;
+
+    if (text.startsWith('/')) {
+        const parts = text.split(" "); const cmd = parts[0]; const argRaw = parts[1] ? parts[1].replace(/\[|\]|@/g, '').toLowerCase() : "";
+        let arg = argRaw; if(usedTags[argRaw]) arg = usedTags[argRaw];
+        
+        if(cmd === '/status') { db.ref(`status/${currentUserName}/text`).set(text.substring(8).trim()); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/poll") {
+            let p = text.substring(5).split("|").map(s=>s.trim()); if(p.length < 3 || !p[0]) return showToast("Sai cú pháp! /poll Câu hỏi | Lựa 1 | Lựa 2", "error");
+            let finalTxt = `Bình chọn: ${p[0]}`; if(currentReplyData) { finalTxt = `[REP|${currentReplyData.name}||${currentReplyData.text}|]` + finalTxt; cancelReply(); }
+            db.ref(`rooms/${currentChannel}/messages`).push({ name: currentUserName, text: finalTxt, timestamp: Date.now(), isPoll: true, pollData: { q: p[0], opts: p.slice(1) } }).then(snap => { seenRef.child(currentUserName).set(snap.key); lastMessageTime = Date.now(); checkSlowMode(); }); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return;
+        }
+        if (cmd === "/all" && currentUserName === 'tien') { let msg = text.substring(4).trim(); if(msg) { db.ref('system/global_announce').set({text: msg, ts: Date.now()}); db.ref('rooms/GLOBAL/messages').push({ name: "HỆ THỐNG", text: `📢 SUPREME TRIỆU HỒI: ${msg}`, timestamp: Date.now() }); } input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/event" && currentUserName === 'tien') { let boxes = Array(10).fill('L'); boxes[0] = 'W'; boxes[1] = 'W'; boxes.sort(() => Math.random() - 0.5); db.ref(`rooms/${currentChannel}/event`).set({ ts: Date.now(), boxes: boxes, opened: {} }); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        
+        if (cmd === "/baucua" && currentUserName === 'tien') {
+            db.ref(`rooms/${currentChannel}/messages`).push({ name: currentUserName, text: "Mở sòng Bầu Cua", timestamp: Date.now(), isBauCua: true, bauCuaData: { ts: Date.now(), status: 'betting', bets: {}, result: null } }).then(snap => { seenRef.child(currentUserName).set(snap.key); lastMessageTime = Date.now(); checkSlowMode(); });
+            input.value = ''; document.getElementById('command-picker').style.display = 'none'; return;
+        }
+
+        if (cmd === "/addcoin" && currentUserName === 'tien') { let amt = parseInt(parts[2]); if(arg && amt > 0) { db.ref(`users_profile/${arg}/coins`).set(firebase.database.ServerValue.increment(amt)); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `💰 Dev Supreme vừa tặng ${amt} Xu cho ${getDisplayName(arg)}!`, timestamp: Date.now() }); } input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/delcoin" && currentUserName === 'tien') { let amt = parseInt(parts[2]); if(arg && amt > 0) { db.ref(`users_profile/${arg}/coins`).transaction(c => Math.max(0, (c||0) - amt)); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `💸 ${getDisplayName(arg)} vừa bị Dev Supreme trừ ${amt} Xu!`, timestamp: Date.now() }); } input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/addwinner" && currentUserName === 'tien') { let amt = parseInt(parts[2]) || 1; if(arg && amt > 0) { db.ref(`users_profile/${arg}/event_winner`).set(true); db.ref(`users_profile/${arg}/event_wins`).set(firebase.database.ServerValue.increment(amt)); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🏆 Dev Supreme đặc cách trao ${amt} thẻ [WINNER] cho ${getDisplayName(arg)}!`, timestamp: Date.now() }); } input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/revoke" && currentUserName === 'tien') { if(arg) { db.ref(`users_profile/${arg}/event_winner`).remove(); db.ref(`users_profile/${arg}/event_wins`).remove(); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `⚠️ Dev Supreme đã thu hồi toàn bộ danh hiệu WINNER của ${getDisplayName(arg)}!`, timestamp: Date.now() }); } input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        
+        if (cmd === "/revoke_all" && currentUserName === 'tien') {
+            if(arg) { 
+                db.ref(`users_profile/${arg}`).update({ 
+                    event_winner: null, 
+                    event_wins: null, 
+                    coins: 0, 
+                    inventory: null,
+                    bg: null,
+                    name_effect: null,
+                    aura_effect: null
+                }); 
+                db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `💥 Dev Supreme đã thu hồi toàn bộ tài sản và hiệu ứng của ${getDisplayName(arg)}!`, timestamp: Date.now() }); 
+            }
+            input.value = ''; document.getElementById('command-picker').style.display = 'none'; return;
+        }
+        
+        if (cmd === "/clear_event" && currentUserName === 'tien') { db.ref(`rooms/${currentChannel}/event`).remove(); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/supreme" && currentUserName === 'tien') { db.ref(`rooms/${currentChannel}/dev_enter`).set(Date.now()); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if (cmd === "/freeze" && currentUserName === 'tien') { db.ref('system/global_freeze').once('value', snap => { let st = snap.val(); db.ref('system/global_freeze').set(!st); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: !st ? `❄️ SUPEDEV SUPREME ĐÃ ĐÓNG BĂNG MÁY CHỦ!RME ĐÃ ĐÓNG BĂNG TOÀN BỘ SERVER!` : `☀️ HỦY CẤM THUẬT: Băng giá đã tan, server hoạt động bình thường!`, timestamp: Date.now() }); }); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        if ((cmd === "/fire" || cmd === "/ice" || cmd === "/thunder") && currentUserName === 'tien') { let effName = cmd === "/fire" ? "Thiên Thạch Hỏa Vũ" : (cmd === "/ice" ? "Kỷ Băng Hà" : "Thiên Lôi Phán Quyết"); db.ref(`rooms/${currentChannel}/effect`).set({ type: cmd.substring(1), ts: Date.now() }); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `💥 DEV SUPREME ĐÃ KÍCH HOẠT HIỆU ỨNG: ${effName.toUpperCase()}!`, timestamp: Date.now() }); input.value = ''; document.getElementById('command-picker').style.display = 'none'; return; }
+        
+        if(!isMod) return showToast("Chỉ Admin/Owner dùng được lệnh này!", "error");
+        const targetRole = roomRoles[arg] || 'member'; const isTargetGlobalAdmin = globalAdmins[arg] === 'admin' || globalAdmins[arg] === 'owner'; const isTargetOwner = targetRole === 'owner';
+        let canPunish = false; if (currentUserName === 'tien') canPunish = true; else if (myRole === 'owner' && arg !== 'tien') canPunish = true; else if (isGlobalAdmin && !isTargetOwner && arg !== 'tien') canPunish = true; else if (myRole === 'admin' && !isTargetOwner && targetRole !== 'admin' && !isTargetGlobalAdmin && arg !== 'tien') canPunish = true;
+
+        if (cmd === "/clear") { if(currentUserName !== 'tien' && myRole !== 'owner') return showToast("Chỉ Chủ phòng hoặc hệ thống mới được clear tin nhắn!", "error"); showConfirmModal("XÓA SẠCH tin nhắn phòng này?", () => { db.ref(`rooms/${currentChannel}/messages`).remove(); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🧹 Phòng chat đã được dọn dẹp sạch sẽ.`, timestamp: Date.now() }); }); }
+        else if (cmd === "/makeadmin" && arg) { if(!canPunish) return showToast("Bạn không đủ quyền thao tác lên người này!", "error"); db.ref(`rooms/${currentChannel}/members/${arg}`).set('admin'); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `👑 Chiếu chỉ: ${getDisplayName(arg)} đã được phong ADMIN!`, timestamp: Date.now() }); }
+        else if (cmd === "/removeadmin" && arg) { if(!canPunish) return showToast("Bạn không đủ quyền thao tác lên người này!", "error"); db.ref(`rooms/${currentChannel}/members/${arg}`).set('member'); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `📉 Cáo thị: ${getDisplayName(arg)} đã bị gỡ quyền Admin!`, timestamp: Date.now() }); }
+        else if (cmd === "/kick" && arg) { if(!canPunish) return showToast("Bạn không đủ quyền thao tác lên người này!", "error"); db.ref(`rooms/${currentChannel}/members/${arg}`).remove(); db.ref(`users/${arg}/rooms/${currentChannel}`).remove(); db.ref(`rooms/${currentChannel}/banned/${arg}`).set(true); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🚫 ${getDisplayName(arg)} đã bị đá khỏi phòng!`, timestamp: Date.now() }); }
+        else if (cmd === "/unban" && arg) { if(!canPunish) return showToast("Bạn không đủ quyền thao tác lên người này!", "error"); db.ref(`rooms/${currentChannel}/banned/${arg}`).remove(); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `✅ ${getDisplayName(arg)} đã được gỡ cấm và có thể vào lại phòng!`, timestamp: Date.now() }); }
+        else if (cmd === "/mute" && arg) { if(!canPunish) return showToast("Bạn không đủ quyền thao tác lên người này!", "error"); let mins = parseInt(parts[2]) || 10; db.ref(`rooms/${currentChannel}/muted/${arg}`).set(Date.now() + mins*60000); db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🔇 ${getDisplayName(arg)} bị cấm chat ${mins} phút!`, timestamp: Date.now() }); }
+        else if (cmd === "/announce") { let msg = text.substring(10).trim(); if(msg) db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `📢 THÔNG BÁO: ${msg}`, timestamp: Date.now() }); }
+        input.value = ''; document.getElementById('command-picker').style.display = 'none'; return;
+    }
+    
+    if(currentReplyData) { text = `[REP|${currentReplyData.name}||${currentReplyData.text}|]${text}`; cancelReply(); }
+    
+    let myP = usersProfile[currentUserName] || {};
+    let myMsgs = (myP.msg_count || 0) + 1;
+    let updates = {};
+    updates[`users_profile/${currentUserName}/msg_count`] = myMsgs;
+    if(myMsgs % 2 === 0) updates[`users_profile/${currentUserName}/coins`] = firebase.database.ServerValue.increment(1);
+    db.ref().update(updates);
+    
+    db.ref(`rooms/${currentChannel}/messages`).push({ name: currentUserName, text: text, timestamp: Date.now() }).then(snap => { seenRef.child(currentUserName).set(snap.key); lastMessageTime = Date.now(); checkSlowMode(); });
+    input.value = ''; document.getElementById('emoji-picker').style.display = 'none'; document.getElementById('command-picker').style.display = 'none'; typingRef.child(currentUserName).remove();
+}
+
+function handleEnter(e) { if (e.key === 'Enter') sendText(); }
+function attachImage(e) {
+    if(isGlobalBanned) return showToast("Bạn không thể dùng tính năng này do đã bị cấm!", "error"); if (!checkSlowMode()) return;
+    const file = e.target.files[0]; if (!file || !currentChannel) return; const reader = new FileReader();
+    reader.onload = function(event) { 
+        const img = new Image(); 
+        img.onload = function() { 
+            const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d'); const MAX_WIDTH = 350; let scale = 1; if(img.width > MAX_WIDTH) scale = MAX_WIDTH / img.width; canvas.width = img.width * scale; canvas.height = img.height * scale; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); let b64 = canvas.toDataURL('image/jpeg', 0.7).split(',')[1]; 
+            db.ref(`rooms/${currentChannel}/messages`).push({ name: currentUserName, text: `[IMG|${b64}]`, timestamp: Date.now() }).then(() => { lastMessageTime = Date.now(); checkSlowMode(); }); 
+        }; img.src = event.target.result; 
+    }
+    reader.readAsDataURL(file);
+}
+
+function prepareReply(name, text) { currentReplyData = {name: name, text: text.startsWith("[IMG|") ? "[Hình ảnh]" : text}; document.getElementById('reply-text').innerHTML = `Đang trả lời ${getDisplayName(name)}${getVerifiedIcon(name)}...`; document.getElementById('reply-indicator').style.display = 'flex'; document.getElementById('msg-input').focus(); }
+function cancelReply() { currentReplyData = null; document.getElementById('reply-indicator').style.display = 'none'; }
+function deleteMessage(msgKey) { db.ref(`rooms/${currentChannel}/messages/${msgKey}`).remove(); }
+function updateMySidebarProfile() { let prof = usersProfile[currentUserName] || {}; let nameEff = prof.name_effect && prof.name_effect !== 'none' ? prof.name_effect : ''; let el = document.getElementById('current-user-name'); el.innerHTML = getRoleBadge(currentUserName) + getDisplayName(currentUserName) + getVerifiedIcon(currentUserName); el.className = nameEff; }
+
+function openWheel() {
+    if(window.innerWidth <= 768) toggleSidebar('left');
+    document.getElementById('wheel-modal').style.display = 'flex';
+    document.getElementById('dev-wheel-controls').style.display = currentUserName === 'tien' ? 'flex' : 'none';
+    renderWheel();
+}
+function closeWheel() { document.getElementById('wheel-modal').style.display = 'none'; }
+function renderWheel() {
+    document.getElementById('wheel-cost-disp').innerText = wheelConfig.cost + " Xu";
+    document.getElementById('wheel-my-coin').innerText = myCoins;
+    let grid = document.getElementById('wheel-grid'); grid.innerHTML = '';
+    wheelConfig.rewards.forEach((r, i) => {
+        let color = r.type === 'aura' ? '#D8B4FE' : (r.val && r.val < 0 ? '#EF4444' : 'white');
+        grid.innerHTML += `<div class="wheel-item" id="wheel-item-${i}" style="color:${color};">${r.text}</div>`;
+    });
+}
+function editWheelCost() {
+    openCustomPrompt("SỬA GIÁ QUAY", wheelConfig.cost, "Nhập giá...", (val) => {
+        if(val && !isNaN(val) && parseInt(val) >= 0) { 
+            db.ref('system/wheel/cost').set(parseInt(val)).then(() => showToast("Cập nhật giá thành công!", "success")); 
+        }
+    });
+}
+function editWheelRewards() {
+    let r = wheelConfig.rewards;
+    let currVals = r[1].val + "," + r[2].val + "," + r[4].val + "," + r[5].val;
+    openCustomPrompt("SỬA MỨC THƯỞNG XU", currVals, "Nhập 4 mức (phẩy): VD: 20,-10,100,5", (val) => {
+        if(val) {
+            let arr = val.split(','); 
+            if(arr.length === 4) {
+                let newRewards = {};
+                newRewards[1] = { type: 'coin', val: parseInt(arr[0]), text: parseInt(arr[0]) > 0 ? '+'+arr[0]+' Xu' : arr[0]+' Xu' };
+                newRewards[2] = { type: 'coin', val: parseInt(arr[1]), text: parseInt(arr[1]) > 0 ? '+'+arr[1]+' Xu' : arr[1]+' Xu' };
+                newRewards[4] = { type: 'coin', val: parseInt(arr[2]), text: parseInt(arr[2]) > 0 ? '+'+arr[2]+' Xu' : arr[2]+' Xu' };
+                newRewards[5] = { type: 'coin', val: parseInt(arr[3]), text: parseInt(arr[3]) > 0 ? '+'+arr[3]+' Xu' : arr[3]+' Xu' };
+                db.ref('system/wheel/rewards').update(newRewards).then(() => showToast("Cập nhật thưởng thành công!", "success"));
+            } else { showToast("Vui lòng nhập đúng 4 số cách nhau dấu phẩy!", "error"); }
+        }
+    });
+}
+function spinWheel() {
+    if(myCoins < wheelConfig.cost) return showToast("Số dư T-Coin không đủ để quay!", "error");
+    document.getElementById('btn-spin').disabled = true;
+    
+    db.ref(`users_profile/${currentUserName}/coins`).transaction(c => {
+        let current = c || 0;
+        if(current < wheelConfig.cost) return; 
+        return current - wheelConfig.cost;
+    }, (err, comm, snap) => {
+        if(comm && snap.val() !== null) {
+            let targetIdx = Math.floor(Math.random() * 6);
+            let currentIdx = 0; let spins = 0; let totalSpins = 18 + targetIdx; 
+            let interval = 50;
+            
+            let timer = function() {
+                document.querySelectorAll('.wheel-item').forEach(el => el.classList.remove('active'));
+                document.getElementById(`wheel-item-${currentIdx % 6}`).classList.add('active');
+                spins++; currentIdx++;
+                if(spins < totalSpins) {
+                    if(spins > totalSpins - 6) interval += 50;
+                    setTimeout(timer, interval);
+                } else {
+                    let reward = wheelConfig.rewards[targetIdx];
+                    applyWheelReward(reward);
+                    document.getElementById('btn-spin').disabled = false;
+                    document.getElementById('wheel-my-coin').innerText = snap.val(); 
+                }
+            };
+            timer();
+        } else {
+            showToast("Giao dịch thất bại, vui lòng thử lại!", "error");
+            document.getElementById('btn-spin').disabled = false;
+        }
+    });
+}
+function applyWheelReward(reward) {
+    if(reward.type === 'coin') {
+        db.ref(`users_profile/${currentUserName}/coins`).set(firebase.database.ServerValue.increment(reward.val));
+        
+        if (reward.val >= 50) {
+            db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🎉 Đỉnh cao nhân phẩm! ${getDisplayName(currentUserName)} vừa quay trúng ${reward.text} từ Vòng Quay!`, timestamp: Date.now() });
+        } else if (reward.val < 0) {
+            db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🤡 Xin cười vào mặt ${getDisplayName(currentUserName)} vì đã quay vào ô ${reward.text}!`, timestamp: Date.now() });
+        }
+        
+        if (reward.val > 0) showToast(`Trúng mánh: Nhận ${reward.text}!`, "success");
+        else showToast(`Xui xẻo: Bị ${reward.text}!`, "error");
+    } else if(reward.type === 'aura') {
+        db.ref(`users_profile/${currentUserName}/inventory/aura-eff-rare`).set(true); 
+        db.ref(`rooms/${currentChannel}/messages`).push({ name: "HỆ THỐNG", text: `🎉 Bùng nổ nhân phẩm! ${getDisplayName(currentUserName)} vừa quay trúng [Viền Tím Tinh Tú] vô cùng hiếm có!`, timestamp: Date.now() });
+        showToast(`Trúng độc đắc: Viền Tím Tinh Tú!`, "success");
+    } else {
+        showToast(`Kết quả: Rất tiếc, chúc bạn may mắn lần sau!`, "info");
+    }
+}
+
+
+
+        document.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+        });
+
+        document.onkeydown = function (e) {
+            if (e.keyCode == 123) {
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 73) {
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 74) {
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 67) {
+                return false;
+            }
+            if (e.ctrlKey && e.keyCode == 85) {
+                return false;
+            }
+        };
+
+</script>
+</body>
+</html>
